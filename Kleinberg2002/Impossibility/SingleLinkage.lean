@@ -190,8 +190,8 @@ theorem graphOf_distanceStop_adj {r : ℝ} {d : DistanceFunction n} {a b : Fin n
   · rintro ⟨h, h'⟩
     exact ⟨h, h.lt_or_gt.imp (⟨·, h'⟩) (⟨·, h'⟩)⟩
 
-/-- **Section 2**. With the distance-`r` stopping condition, two points are in the same cluster exactly
-when a chain of points at successive distances at most `r` joins them. -/
+/-- **Section 2** (`def:distance-r`). With the distance-`r` stopping condition, two points are in the same
+cluster exactly when a chain of points at successive distances at most `r` joins them. -/
 theorem sameCluster_distanceStop (r : ℝ) (d : DistanceFunction n) (i j : Fin n) :
     SameCluster (singleLinkage (distanceStop r) d) i j ↔
       Relation.ReflTransGen (fun a b => d.dist a b ≤ r) i j := by

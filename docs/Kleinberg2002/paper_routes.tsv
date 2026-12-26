@@ -1,0 +1,72 @@
+# label	environment	proved	cited statements
+# No TeX source of the paper is public, so every row is written by hand from the proceedings version. The
+# paper numbers its theorems only: thm:2.1, thm:2.2a to thm:2.2c (its three parts), thm:3.1, thm:3.2 and
+# thm:4.1. The other labels name a claim inside a proof (clm:<name>), a claim or an example made in running
+# text (thm:<name>, rem:<name>, ex:<name>), or the meaning of a definition (def:<name>). Each label is in
+# the docstring of its Lean result. A row lists the results that the paper's argument for the claim uses.
+# The third column is 0 where the paper gives no argument: there is then no route to compare.
+# Environments: `correction` is a claim that is false as printed, or true only with a restriction, with
+# the Lean result that shows it; `addition` is a result that the paper does not state.
+#
+# Section 2. Theorem 2.1 follows from Theorem 3.1 and the remark before it, that the collection of all
+# partitions is not an antichain. Theorem 2.2 is stated without a proof.
+thm:2.1	theorem	1	thm:3.1,rem:not-antichain
+thm:2.2a	theorem	0	
+thm:2.2b	theorem	0	
+thm:2.2c	theorem	0	
+def:distance-r	addition	0	
+def:k-cluster	claim	0	
+rem:linkage	claim	0	
+# "The k-cluster stopping condition does not attempt to produce all possible partitions", and "the
+# distance-r stopping condition builds in a fundamental length scale, and hence is not scale-invariant".
+# The third, for the scale-alpha condition, is Theorem 2.1 applied to Theorem 2.2 (b).
+rem:tradeoff-k	claim	0	
+rem:tradeoff-r	claim	0	
+rem:tradeoff-scale	addition	0	
+# "The results to follow, both negative and positive, still hold if one does require" the triangle
+# inequality. For Theorem 2.2 (b) this needs alpha (n - 1) >= 1.
+rem:metric-2.1	claim	1	rem:restricted-metric,rem:not-antichain
+rem:metric-2.2b	correction	0	
+rem:metric-2.2c	claim	0	
+rem:metric-3.2	claim	0	
+rem:metric-4.1	claim	0	
+#
+# Section 3. clm:forcing is the claim proved inside the proof of Theorem 3.1. The remark after the
+# proof, for functions defined only on metrics or only on Euclidean distance functions, has "essentially
+# the same proof".
+rem:not-antichain	claim	0	
+thm:3.1	theorem	1	clm:forcing
+clm:forcing	claim	1	
+rem:restricted-metric	claim	1	clm:forcing
+rem:restricted-euclidean	claim	1	clm:forcing
+rem:restricted-euclidean-any	claim	1	clm:forcing
+rem:euclidean-2.1	claim	1	rem:restricted-euclidean,rem:not-antichain
+# The proof of Theorem 3.2 shows that the A-sum-of-pairs function has the three properties of the theorem
+# (rem:sum-of-pairs, which Section 5 recalls). clm:range is the claim that each partition of A is an
+# output, and clm:delta the inequality Delta(Gamma') <= Delta(Gamma) of the proof of Consistency.
+thm:3.2	theorem	1	rem:sum-of-pairs
+rem:sum-of-pairs	claim	1	clm:range,clm:delta
+clm:range	claim	1	
+clm:delta	claim	1	
+rem:characterization	claim	1	thm:3.1,thm:3.2
+rem:k-range	claim	0	
+rem:k-range-antichain	claim	0	
+rem:all-partitions	claim	0	
+#
+# Section 4. The proof of Theorem 4.1 is a sketch.
+thm:4.1	theorem	1	
+rem:k-median	claim	1	thm:4.1
+rem:k-means	claim	1	thm:4.1
+rem:k-clusters	claim	0	
+#
+# Section 5. All its claims are stated without a proof.
+rem:distance-r-refines	claim	0	
+rem:relaxation	claim	0	
+rem:further-relaxation	claim	0	
+thm:refinement	claim	0	
+thm:refinement-metric	claim	0	
+ex:near-rich	claim	0	
+ex:near-rich-metric	claim	0	
+rem:brittle	claim	0	
+thm:weak	correction	0	
+rem:two-points	addition	0	

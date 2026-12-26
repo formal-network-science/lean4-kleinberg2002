@@ -1,0 +1,2 @@
+# label	±other	reason
+thm:4.1	+rem:metric-4.1	the two distance functions of the paper's proof are metrics, so the proof is written for the functions defined on the metrics (the paper's remark that its results hold for metrics), which gives Theorem 4.1 at once

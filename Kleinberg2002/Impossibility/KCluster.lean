@@ -67,7 +67,8 @@ theorem exists_card_linkage_eq {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (d : Dis
     have h2 := card_linkage_le_succ d m
     omega
 
-/-- With the `k`-cluster stopping condition, single-linkage has `k` clusters. -/
+/-- **Section 2** (`def:k-cluster`). The `k`-cluster stopping condition is reached when there are at least
+`k ≥ 1` points: single-linkage with it has `k` clusters. -/
 theorem card_kClusterStop {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (d : DistanceFunction n) :
     (singleLinkage (kClusterStop k) d).parts.card = k :=
   Nat.sInf_mem (s := {m | (linkage d m).parts.card = k}) (exists_card_linkage_eq hk hkn d)

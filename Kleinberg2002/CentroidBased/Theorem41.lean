@@ -324,7 +324,7 @@ theorem theorem4_1_metric {k : ℕ} (hk : 2 ≤ k) (hn : k + 6 ≤ n) {g : ℝ�
   have h2 := hcons _ hm _ hm' (isTransformation_centroidDist hεr.le h1)
   exact not_sameCluster_second hk hn hmono hrq hqR hconst (hf _ hm') (h2 ▸ h1)
 
-/-- **Theorem 4.1**, with the bound `n ≥ k + 6`. -/
+/-- **Theorem 4.1** (`thm:4.1`), with the bound `n ≥ k + 6`. -/
 theorem not_consistent_of_isCentroidClustering {k : ℕ} (hk : 2 ≤ k) (hn : k + 6 ≤ n) {g : ℝ≥0 → ℝ≥0}
     (hg : Continuous g) (hmono : Monotone g) (hunb : ¬ BddAbove (Set.range g))
     (f : ClusteringFunction n) (hf : IsCentroidClustering k g f) : ¬ Consistent f := fun h =>

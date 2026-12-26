@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Kleinberg2002.Challenge",
+  "solution_module": "Kleinberg2002.Solution",
+  "theorem_names": [
+    "Kleinberg2002Challenge.theorem2_1",
+    "Kleinberg2002Challenge.theorem2_2a",
+    "Kleinberg2002Challenge.theorem2_2b",
+    "Kleinberg2002Challenge.theorem2_2c",
+    "Kleinberg2002Challenge.theorem2_2b_metric",
+    "Kleinberg2002Challenge.theorem3_1",
+    "Kleinberg2002Challenge.theorem3_1_metric",
+    "Kleinberg2002Challenge.theorem3_1_euclidean",
+    "Kleinberg2002Challenge.theorem3_2",
+    "Kleinberg2002Challenge.range_characterization",
+    "Kleinberg2002Challenge.theorem4_1",
+    "Kleinberg2002Challenge.refinementConsistent_impossibility",
+    "Kleinberg2002Challenge.minScale_nearRich",
+    "Kleinberg2002Challenge.exists_weaklyConsistent",
+    "Kleinberg2002Challenge.scaleInvariant_rich_two",
+    "Kleinberg2002Challenge.sameCluster_distanceStop",
+    "Kleinberg2002Challenge.card_kClusterStop",
+    "Kleinberg2002Challenge.isCentroidClustering_spec"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
