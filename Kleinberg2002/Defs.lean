@@ -115,7 +115,8 @@ is reached: the clusters are the connected components of the graph `H_d` of thes
 noncomputable def singleLinkage (stop : DistanceFunction n → ℕ) : ClusteringFunction n :=
   fun d => components (graphOf ((edgeList d).take (stop d)))
 
-/-- The `k`-cluster stopping condition: stop when the subgraph first has `k` components. -/
+/-- The `k`-cluster stopping condition: stop when the subgraph first has `k` components. It is meant for
+`1 ≤ k ≤ n`; when no number of edges gives `k` components, the value is `0`. -/
 noncomputable def kClusterStop (k : ℕ) (d : DistanceFunction n) : ℕ :=
   sInf {m | (components (graphOf ((edgeList d).take m))).parts.card = k}
 
@@ -133,20 +134,28 @@ noncomputable def scaleStop (α : ℝ) (d : DistanceFunction n) : ℕ := distanc
 
 /-! ### Section 4: centroid-based clustering -/
 
-/-- `g(d(i, T))`, with `d(i, T) = min_{j ∈ T} d(i, j)`, summed over the points `i`: the objective
-function `Λ` of the centroids `T`. -/
-noncomputable def centroidCost (g : ℝ≥0 → ℝ≥0) (d : DistanceFunction n) (T : Finset (Fin n)) : ℝ≥0 :=
-  ∑ i, g (⨅ j : T, ⟨d.dist i j, d.nonneg i j⟩)
+/-- `d(i, T) = min_{j ∈ T} d(i, j)`, the distance from `i` to the closest point of `T`. -/
+noncomputable def DistanceFunction.distTo (d : DistanceFunction n) (i : Fin n) (T : Finset (Fin n)) :
+    ℝ≥0 :=
+  ⨅ j : T, ⟨d.dist i j, d.nonneg i j⟩
 
-/-- `f` is a `(k, g)`-centroid clustering function: for each `d` there are a set `T` of `k` centroids
-that minimizes the objective function, and an assignment `c` of each point to a closest element of
-`T`, such that the clusters of `f(d)` are the sets of points with the same centroid. Every way to
-break the ties, between sets of centroids and between closest centroids, is allowed. -/
-def IsCentroidClustering (k : ℕ) (g : ℝ≥0 → ℝ≥0) (f : ClusteringFunction n) : Prop :=
-  ∀ d, ∃ T : Finset (Fin n), T.card = k ∧
+/-- The objective function `Λ(T) = ∑ i, g(d(i, T))` of a set `T` of centroids. -/
+noncomputable def centroidCost (g : ℝ≥0 → ℝ≥0) (d : DistanceFunction n) (T : Finset (Fin n)) : ℝ≥0 :=
+  ∑ i, g (d.distTo i T)
+
+/-- `Γ` is a result of `(k, g)`-centroid clustering for `d`: there are a set `T` of `k` centroids that
+minimizes the objective function, and an assignment `c` of each point to a closest element of `T`, such
+that the clusters of `Γ` are the sets of points assigned to the same centroid. -/
+def IsCentroidPartition (k : ℕ) (g : ℝ≥0 → ℝ≥0) (d : DistanceFunction n) (Γ : Partition n) : Prop :=
+  ∃ T : Finset (Fin n), T.card = k ∧
     (∀ T' : Finset (Fin n), T'.card = k → centroidCost g d T ≤ centroidCost g d T') ∧
     ∃ c : Fin n → Fin n, (∀ i, c i ∈ T ∧ ∀ j ∈ T, d.dist i (c i) ≤ d.dist i j) ∧
-      ∀ i j, SameCluster (f d) i j ↔ c i = c j
+      ∀ i j, SameCluster Γ i j ↔ c i = c j
+
+/-- `f` is a `(k, g)`-centroid clustering function. Every way to break the ties, between sets of
+centroids and between closest centroids, is allowed. -/
+def IsCentroidClustering (k : ℕ) (g : ℝ≥0 → ℝ≥0) (f : ClusteringFunction n) : Prop :=
+  ∀ d, IsCentroidPartition k g d (f d)
 
 /-! ### Section 5: relaxations of Consistency -/
 
