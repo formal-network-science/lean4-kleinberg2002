@@ -5,11 +5,12 @@ public import Mathlib.Topology.Instances.NNReal.Lemmas
 
 /-! # The two distance functions of the proof of Theorem 4.1
 
-The points are divided into a set `X` of `n - k` points, a set `Y` of two points and `k - 2` single
-points far from all others. For `k = 2` this is the paper's construction, with `γ m = 2`. The distance
-is `r` in `X`, `ε < r` in `Y`, and `q = r + δ > r` between `X` and `Y`. For the second distance function,
-`X` is divided into two halves, and the distance within each half is reduced to `ε`. The paper takes
-halves of equal size; when `n - k` is odd, their sizes differ by one here. -/
+The points are divided into a set `X` of `n - k + 1` points, a set `Y` of one point, and `k - 2` single
+points far from all others. For `k = 2` this is the paper's construction with `γ m = 1`: as `Y` has one
+point, the distance `ε` within `Y` does not occur. The distance is `r` in `X`, and `q = r + δ > r` between
+`X` and `Y`. For the second distance function, `X` is divided into two halves, and the distance within
+each half is reduced to `ρ`, the paper's `r'`. The paper takes halves of equal size; when `X` has an odd
+number of points, their sizes differ by one here. -/
 
 @[expose] public section
 
@@ -19,40 +20,44 @@ open scoped NNReal
 
 variable {n : ℕ}
 
-/-- The block of a point: `0` for `X`, the points `i ≥ k`; `1` for `Y`, the points `k - 2` and `k - 1`; and a
-block of its own for each point before. -/
-def block (k : ℕ) (i : Fin n) : ℕ := if i.val < k - 2 then i.val + 2 else if i.val < k then 1 else 0
+/-- The block of a point: `0` for `X`, the points from the `k`-th on, `1` for the point of `Y`, which is the
+first, and a block of its own for each of the far points between them. -/
+def block (k : ℕ) (i : Fin n) : ℕ := if i.val < k - 1 then i.val + 1 else 0
 
 /-- Among the points of `X`, those of its first half. -/
-def InFirstHalf (k : ℕ) (i : Fin n) : Prop := i.val < k + (n - k) / 2
+def InFirstHalf (k : ℕ) (i : Fin n) : Prop := i.val < k - 1 + (n - k + 1) / 2
 
 open Classical in
-/-- The distance function with the distances `ρ` within each half of `X`, `r` between its halves, `ε` in
-`Y`, `q` between `X` and `Y`, and `R` from the far points. -/
-noncomputable def centroidDist (n k : ℕ) (ρ r ε q R : ℝ≥0) (hρ : 0 < ρ) (hr : 0 < r) (hε : 0 < ε)
-    (hq : 0 < q) (hR : 0 < R) : DistanceFunction n where
+/-- The distance function with the distances `ρ` within each half of `X`, `r` between its halves, `q`
+between `X` and `Y`, and `R` from the far points. -/
+noncomputable def centroidDist (n k : ℕ) (ρ r q R : ℝ≥0) (hρ : 0 < ρ) (hr : 0 < r) (hq : 0 < q)
+    (hR : 0 < R) : DistanceFunction n where
   dist i j := if i = j then 0 else if block k i = block k j then
-      if block k i = 0 then if InFirstHalf k i ↔ InFirstHalf k j then ρ else r else ε
+      if InFirstHalf k i ↔ InFirstHalf k j then ρ else r
     else if block k i ≤ 1 ∧ block k j ≤ 1 then q else R
   nonneg i j := by split_ifs <;> positivity
   eq_zero_iff i j := by
-    split_ifs with h <;> simp [h, hρ.ne', hr.ne', hε.ne', hq.ne', hR.ne']
+    split_ifs with h <;> simp [h, hρ.ne', hr.ne', hq.ne', hR.ne']
   symm i j := by
     by_cases h : block k i = block k j
     · simp only [eq_comm (a := i), h, iff_comm (a := InFirstHalf k i)]
     · simp only [eq_comm (a := i), h, Ne.symm h, and_comm (a := block k i ≤ 1), ite_false]
 
+theorem eq_of_block_eq {k : ℕ} {i j : Fin n} (hi : block k i ≠ 0) (h : block k i = block k j) :
+    i = j := by
+  apply Fin.ext
+  simp only [block] at h hi
+  split_ifs at h hi <;> omega
+
 section Dist
 
-variable {k : ℕ} {ρ r ε q R : ℝ≥0} {hρ : 0 < ρ} {hr : 0 < r} {hε : 0 < ε} {hq : 0 < q} {hR : 0 < R}
-  {i j : Fin n}
+variable {k : ℕ} {ρ r q R : ℝ≥0} {hρ : 0 < ρ} {hr : 0 < r} {hq : 0 < q} {hR : 0 < R} {i j : Fin n}
 
-local notation "D" => centroidDist n k ρ r ε q R hρ hr hε hq hR
+local notation "D" => centroidDist n k ρ r q R hρ hr hq hR
 
-theorem centroidDist_le_of_block_eq (hρr : ρ ≤ r) (hεr : ε ≤ r) (h : block k i = block k j) :
+theorem centroidDist_le_of_block_eq (hρr : ρ ≤ r) (h : block k i = block k j) :
     (D).dist i j ≤ r := by
   have h1 : (ρ : ℝ) ≤ r := NNReal.coe_le_coe.2 hρr
-  have h2 : (ε : ℝ) ≤ r := NNReal.coe_le_coe.2 hεr
   simp only [centroidDist, h, ite_true]
   split_ifs <;> first | exact r.coe_nonneg | assumption | exact le_rfl
 
@@ -63,9 +68,14 @@ theorem le_centroidDist_of_block_ne (hqR : q ≤ R) (h : block k i ≠ block k j
   split_ifs
   exacts [le_rfl, h1]
 
-theorem centroidDist_Y (hij : i ≠ j) (hi : block k i = 1) (hj : block k j = 1) :
-    (D).dist i j = ε := by
-  simp [centroidDist, hij, hi, hj]
+theorem le_centroidDist (hρr : ρ ≤ r) (hrq : r ≤ q) (hqR : q ≤ R) (hij : i ≠ j) :
+    ρ ≤ (D).dist i j := by
+  by_cases h : block k i = block k j
+  · have h1 : (ρ : ℝ) ≤ r := NNReal.coe_le_coe.2 hρr
+    simp only [centroidDist, hij, h, ite_true, ite_false]
+    split_ifs
+    exacts [le_rfl, h1]
+  · exact (NNReal.coe_le_coe.2 (hρr.trans hrq)).trans (le_centroidDist_of_block_ne hqR h)
 
 theorem centroidDist_XY (hi : block k i = 1) (hj : block k j = 0) : (D).dist i j = q := by
   have hij : i ≠ j := fun e => by simp [e, hj] at hi
@@ -82,22 +92,15 @@ theorem centroidDist_half_le (hi : block k i = 0) (hj : block k j = 0)
   · simp [hij]
   · simp [centroidDist, hij, hi, hj, h]
 
-theorem block_eq_of_two_le (h2 : 2 ≤ block k i) (h : block k i = block k j) : i = j := by
-  apply Fin.ext
-  simp only [block] at h h2
-  split_ifs at h h2 <;> omega
-
 theorem centroidDist_far (hij : i ≠ j) (hi : 2 ≤ block k i) : (D).dist i j = R := by
-  have h : block k i ≠ block k j := fun h => hij (block_eq_of_two_le hi h)
+  have h : block k i ≠ block k j := fun h => hij (eq_of_block_eq (by omega) h)
   have h' : ¬ (block k i ≤ 1 ∧ block k j ≤ 1) := fun h => by omega
   simp only [centroidDist, hij, h, h', ite_false]
 
-theorem centroidDist_isMetric (hρr : ρ ≤ r) (hrq : r ≤ q) (hqR : q ≤ R) (hεr : ε ≤ r) :
-    (D).IsMetric := by
+theorem centroidDist_isMetric (hρr : ρ ≤ r) (hrq : r ≤ q) (hqR : q ≤ R) : (D).IsMetric := by
   have h1 : (ρ : ℝ) ≤ r := NNReal.coe_le_coe.2 hρr
   have h2 : (r : ℝ) ≤ q := NNReal.coe_le_coe.2 hrq
   have h3 : (q : ℝ) ≤ R := NNReal.coe_le_coe.2 hqR
-  have h4 : (ε : ℝ) ≤ r := NNReal.coe_le_coe.2 hεr
   refine DistanceFunction.isMetric_of_ultra fun i j l => ?_
   by_cases hij : i = j
   · subst hij; simp
@@ -124,7 +127,7 @@ theorem centroidDist_isMetric (hρr : ρ ≤ r) (hrq : r ≤ q) (hqR : q ≤ R) 
       exact le_rfl
     · by_cases e3 : block k i = block k l
       · left
-        exact (centroidDist_le_of_block_eq hρr hεr e3).trans
+        exact (centroidDist_le_of_block_eq hρr e3).trans
           (h2.trans (le_centroidDist_of_block_ne hqR e1))
       · simp only [centroidDist, hij, hjl, hil, e1, e2, e3, ite_false]
         split_ifs <;> first
@@ -136,11 +139,10 @@ end Dist
 
 /-- For the partition into blocks, reducing the distances within the halves of `X` is a
 transformation. -/
-theorem isTransformation_centroidDist {k : ℕ} {ρ r ε q R : ℝ≥0} {hρ : 0 < ρ} {hr : 0 < r} {hε : 0 < ε}
-    {hq : 0 < q} {hR : 0 < R} (hρr : ρ ≤ r) {Γ : Partition n}
+theorem isTransformation_centroidDist {k : ℕ} {ρ r q R : ℝ≥0} {hρ : 0 < ρ} {hr : 0 < r} {hq : 0 < q}
+    {hR : 0 < R} (hρr : ρ ≤ r) {Γ : Partition n}
     (hΓ : ∀ i j, SameCluster Γ i j ↔ block k i = block k j) :
-    IsTransformation Γ (centroidDist n k r r ε q R hr hr hε hq hR)
-      (centroidDist n k ρ r ε q R hρ hr hε hq hR) := by
+    IsTransformation Γ (centroidDist n k r r q R hr hr hq hR) (centroidDist n k ρ r q R hρ hr hq hR) := by
   have h1 : (ρ : ℝ) ≤ r := NNReal.coe_le_coe.2 hρr
   constructor
   · intro i j hij
@@ -152,42 +154,43 @@ theorem isTransformation_centroidDist {k : ℕ} {ρ r ε q R : ℝ≥0} {hρ : 0
     simp only [centroidDist, hij, ite_false]
     exact le_rfl
 
-/-- The constants of the proof: `g(r) > g(0)`, `ε` close to `0`, `q > r` close to `r`, and `R` large. -/
+/-- The constants of the proof. The distance `r` is the largest with `g(r) = g(0) + 1`, so that `g` is
+larger than `g(r)` just after `r`; `ρ` is close to `0`, `q > r` close to `r`, and `R` large. -/
 theorem exists_constants {g : ℝ≥0 → ℝ≥0} (hg : Continuous g) (hmono : Monotone g)
-    (hunb : ¬ BddAbove (Set.range g)) (hn : 3 ≤ n) :
-    ∃ r ε q R : ℝ≥0, 0 < ε ∧ ε < r ∧ r < q ∧ q ≤ R ∧ g ε < g r ∧ (n : ℝ) * g r < g R ∧
-      2 * (g q : ℝ) + (n - 2) * g ε < 3 * g r + (n - 3) * g 0 := by
+    (hunb : ¬ BddAbove (Set.range g)) (n : ℕ) :
+    ∃ ρ r q R : ℝ≥0, 0 < ρ ∧ ρ < r ∧ r < q ∧ q ≤ R ∧ g r < g q ∧ g ρ + g q < 2 * g r ∧
+      n * g q < g R := by
   have hunb' : ∀ M : ℝ≥0, ∃ x, M < g x := fun M => by
     by_contra! H
     exact hunb ⟨M, by rintro _ ⟨x, rfl⟩; exact H x⟩
-  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨r, hr⟩ := hunb' (g 0)
-  have hr0 : 0 < r := pos_iff_ne_zero.2 fun h => by simp [h] at hr
-  have ha : (0 : ℝ) < g r - g 0 := sub_pos.2 (NNReal.coe_lt_coe.2 hr)
-  have hG : Continuous fun x => (g x : ℝ) := NNReal.continuous_coe.comp hg
-  obtain ⟨ε, ⟨hε, hεr⟩, hε0⟩ : ∃ ε : ℝ≥0, ((g ε : ℝ) < g 0 + (g r - g 0) / (2 * n) ∧ ε < r) ∧
-      0 < ε := by
-    have h1 : ∀ᶠ x in nhdsWithin (0 : ℝ≥0) (Set.Ioi 0),
-        (g x : ℝ) < g 0 + (g r - g 0) / (2 * n) ∧ x < r :=
-      nhdsWithin_le_nhds ((hG.continuousAt.eventually_lt_const
-        (lt_add_of_pos_right _ (by positivity))).and (Iio_mem_nhds hr0))
+  obtain ⟨M, hM⟩ := hunb' (g 0 + 1)
+  have hbdd : BddAbove {x | g x ≤ g 0 + 1} :=
+    ⟨M, fun x hx => le_of_not_ge fun h => (hM.trans_le (hmono h)).not_ge hx⟩
+  have hmem : sSup {x | g x ≤ g 0 + 1} ∈ {x | g x ≤ g 0 + 1} :=
+    (isClosed_le hg continuous_const).csSup_mem ⟨0, by simp⟩ hbdd
+  set r := sSup {x | g x ≤ g 0 + 1} with hr
+  have hafter : ∀ x, r < x → g 0 + 1 < g x := fun x hx =>
+    lt_of_not_ge fun h => (le_csSup hbdd h).not_gt hx
+  have hgr : g r = g 0 + 1 := by
+    refine le_antisymm hmem (ge_of_tendsto (hg.continuousWithinAt (s := Set.Ioi r)).tendsto ?_)
+    exact eventually_mem_nhdsWithin.mono fun x hx => (hafter x hx).le
+  have hr0 : 0 < r := pos_iff_ne_zero.2 fun h => by simp [h] at hgr
+  have half : (0 : ℝ≥0) < 1 / 2 := by positivity
+  obtain ⟨ρ, ⟨hgρ, hρr⟩, hρ0⟩ : ∃ ρ : ℝ≥0, (g ρ < g 0 + 1 / 2 ∧ ρ < r) ∧ 0 < ρ := by
+    have h1 : ∀ᶠ x in nhdsWithin (0 : ℝ≥0) (Set.Ioi 0), g x < g 0 + 1 / 2 ∧ x < r :=
+      nhdsWithin_le_nhds ((hg.continuousAt.eventually_lt_const
+        (lt_add_of_pos_right _ half)).and (Iio_mem_nhds hr0))
     exact (h1.and self_mem_nhdsWithin).exists
-  obtain ⟨q, hq, hrq⟩ : ∃ q : ℝ≥0, (g q : ℝ) < g r + (g r - g 0) / 4 ∧ r < q := by
-    have h1 : ∀ᶠ x in nhdsWithin r (Set.Ioi r), (g x : ℝ) < g r + (g r - g 0) / 4 :=
-      nhdsWithin_le_nhds (hG.continuousAt.eventually_lt_const
-        (lt_add_of_pos_right _ (by positivity)))
+  obtain ⟨q, hgq, hrq⟩ : ∃ q : ℝ≥0, g q < g r + 1 / 2 ∧ r < q := by
+    have h1 : ∀ᶠ x in nhdsWithin r (Set.Ioi r), g x < g r + 1 / 2 :=
+      nhdsWithin_le_nhds (hg.continuousAt.eventually_lt_const (lt_add_of_pos_right _ half))
     exact (h1.and self_mem_nhdsWithin).exists
-  obtain ⟨R, hR⟩ := hunb' (n * g r)
-  have hεn : (n - 2) * (g ε : ℝ) ≤ (n - 2) * (g 0 + (g r - g 0) / (2 * n)) :=
-    mul_le_mul_of_nonneg_left hε.le (by linarith)
-  have hhalf : ((n : ℝ) - 2) * ((g r - g 0) / (2 * n)) ≤ (g r - g 0) / 2 := by
-    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith
-  refine ⟨r, ε, q, max R q, hε0, hεr, hrq, le_max_right _ _, ?_, ?_, by linarith⟩
-  · rw [← NNReal.coe_lt_coe]
-    have : (g r - g 0 : ℝ) / (2 * n) < g r - g 0 := div_lt_self ha (by linarith)
-    linarith
-  · have h1 : (n * g r : ℝ≥0) < g (max R q) := hR.trans_le (hmono (le_max_left _ _))
-    exact_mod_cast NNReal.coe_lt_coe.2 h1
+  obtain ⟨R, hR⟩ := hunb' (n * g q)
+  refine ⟨ρ, r, q, max R q, hρ0, hρr, hrq, le_max_right _ _, hgr ▸ hafter q hrq, ?_,
+    hR.trans_le (hmono (le_max_left _ _))⟩
+  rw [hgr] at hgq ⊢
+  rw [← NNReal.coe_lt_coe] at hgρ hgq ⊢
+  push_cast at hgρ hgq ⊢
+  linarith
 
 end Kleinberg2002

@@ -56,13 +56,14 @@ rem:k-range-antichain	claim	0
 rem:all-partitions	claim	0	
 #
 # Section 4. The proof of Theorem 4.1 is a sketch. clm:first and clm:second are its claims on the optimal
-# centroids for the two distance functions.
+# centroids for the two distance functions. rem:threshold gives the exact bound on n.
 thm:4.1	theorem	1	clm:first,clm:second
 clm:first	claim	1	
 clm:second	claim	1	
 rem:k-median	claim	1	thm:4.1
 rem:k-means	claim	1	thm:4.1
 rem:k-clusters	claim	0	
+rem:threshold	addition	0	
 #
 # Section 5. All its claims are stated without a proof.
 rem:distance-r-refines	claim	0	

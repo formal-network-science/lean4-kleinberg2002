@@ -22,6 +22,7 @@ import all Kleinberg2002.Basic.Data.List.TakeWhile
 import all Kleinberg2002.CentroidBased.Basic
 import all Kleinberg2002.CentroidBased.Construction
 import all Kleinberg2002.CentroidBased.Theorem41
+import all Kleinberg2002.CentroidBased.Threshold
 import all Kleinberg2002.Defs
 import all Kleinberg2002.Impossibility.DistanceStop
 import all Kleinberg2002.Impossibility.Distances
@@ -125,6 +126,7 @@ meta def paperResults : List (String × Name) :=
    ("rem:k-median", ``Kleinberg2002.kMedian_not_consistent),
    ("rem:k-means", ``Kleinberg2002.kMeans_not_consistent),
    ("rem:k-clusters", ``Kleinberg2002.isCentroidClustering_spec),
+   ("rem:threshold", ``Kleinberg2002.exists_consistent_iff),
    ("rem:distance-r-refines", ``Kleinberg2002.singleLinkage_distanceStop_scale_le),
    ("rem:relaxation", ``Kleinberg2002.Consistent.refinementConsistent),
    ("rem:further-relaxation", ``Kleinberg2002.RefinementConsistent.weaklyConsistent),
