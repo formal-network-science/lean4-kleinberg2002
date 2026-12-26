@@ -39,41 +39,40 @@ from pathlib import Path
 
 # ---- configuration -------------------------------------------------------------------------
 # The Markdown documents to process.
-DOCS = ['README.md', 'docs/PaperName/REPORT.md', 'docs/PaperName/CREDITS.md']
-# Namespaces in which the documents name declarations without their prefix, most specific last:
-# the paper's library, then its Challenge.
-NAMESPACES = ['PaperName', 'PaperNameChallenge']
-# With several papers in one repository (references/multi-paper.md): the namespaces of the documents
-# in each top-level directory, tried before `NAMESPACES`, so that a short name in a paper's documents
-# names that paper's declaration; the first namespace that declares a name wins, and the longest
-# directory that contains the document is used. Example:
-# {'docs/PaperA': ['PaperA', 'PaperAChallenge'], 'docs/PaperB': ['PaperB', 'PaperBChallenge']}.
-NAMESPACES_BY_DIR = {}
+DOCS = ['README.md', 'docs/Kleinberg2002/REPORT.md', 'docs/Kleinberg2002/CREDITS.md',
+        'Kleinberg2002/Basic/README.md']
+# Namespaces in which every document names declarations without their prefix; a name that two of
+# them declare is ambiguous and is not linked.
+NAMESPACES = []
+# The namespaces of the documents in each directory, tried before `NAMESPACES`: the first namespace
+# that declares a name wins, here the library's before the Challenge's, whose theorems repeat the
+# library's names; the longest directory that contains the document is used.
+NAMESPACES_BY_DIR = {d: ['Kleinberg2002', 'Kleinberg2002Challenge'] for d in ['', 'docs']}
 # Top-level module names of the project: a code span naming such a module links to its file. With
-# one paper, every module is under `PaperName`: the library's (`PaperName.Main`,
-# `PaperName.Basic.…`) and the Challenge and the Solution (`PaperName.Challenge`,
-# `PaperName.Solution`). With several papers, the project's root and every paper's name (the root
+# one paper, every module is under `Kleinberg2002`: the library's (`Kleinberg2002.Main`,
+# `Kleinberg2002.Basic.…`) and the Challenge and the Solution (`Kleinberg2002.Challenge`,
+# `Kleinberg2002.Solution`). With several papers, the project's root and every paper's name (the root
 # of its Challenge and Solution): ('ProjectName', 'PaperA', 'PaperB').
-MODULE_ROOTS = ('PaperName',)
+MODULE_ROOTS = ('Kleinberg2002',)
 # The module whose declarations win when a name is declared in several modules: the Challenge,
 # whose theorems the Solution restates. With several papers, a tuple of modules, one per paper
 # (each Challenge repeats its own paper's definitions): ('PaperA.Challenge', 'PaperB.Challenge').
 # In a package with Palomar entries, the library's definitions first, then the Challenges; the
 # first module of the tuple that declares a name wins.
-PREFERRED_MODULE = 'PaperName.Challenge'
+PREFERRED_MODULE = 'Kleinberg2002.Challenge'
 # The source directory of each module root whose `lean_lib` has a `srcDir` other than the
 # repository root: the Challenges and Solutions are in `palomar/`. With several papers, one entry
 # per paper: {'PaperA': 'palomar', 'PaperB': 'palomar'}. A root can have modules in both places
-# (with one paper, `PaperName.Challenge` in `palomar/` and `PaperName.Main` at the root): a module
+# (with one paper, `Kleinberg2002.Challenge` in `palomar/` and `Kleinberg2002.Main` at the root): a module
 # is looked for in its root's source directory first, then at the repository root.
-SOURCE_DIRS = {'PaperName': 'palomar'}
+SOURCE_DIRS = {'Kleinberg2002': 'palomar'}
 # Directories, besides the document's own and the repository root, against which the paths in the
 # documents of a given directory are resolved: a code span `REPORT.md` in the README names
-# `docs/PaperName/REPORT.md`, and `Challenge.lean` names `palomar/PaperName/Challenge.lean`. With
+# `docs/Kleinberg2002/REPORT.md`, and `Challenge.lean` names `palomar/Kleinberg2002/Challenge.lean`. With
 # several papers, give each paper's document directory its own Palomar directory, and the umbrella
 # README none: {'': ['.github/workflows'], 'docs/PaperA': ['palomar/PaperA'], …}.
-PATH_BASES = {'': ['.github/workflows', 'docs/PaperName', 'palomar/PaperName'],
-              'docs/PaperName': ['palomar/PaperName']}
+PATH_BASES = {'': ['.github/workflows', 'docs/Kleinberg2002', 'palomar/Kleinberg2002'],
+              'docs/Kleinberg2002': ['palomar/Kleinberg2002']}
 # Paths that are never linked, whether or not git ignores them: the working notes, which are not
 # published. Any other path that git ignores is not linked either.
 PRIVATE = ('notes',)
@@ -127,8 +126,8 @@ def warn(message):
 def module_file(module):
     """The file of `module`, relative to the repository root: in the source directory of its root
     (`SOURCE_DIRS`) when the file is there, otherwise at the repository root. Both hold modules of
-    one root when the root is a paper's name (`PaperName.Challenge` in `palomar/`,
-    `PaperName.Basic.X` at the root)."""
+    one root when the root is a paper's name (`Kleinberg2002.Challenge` in `palomar/`,
+    `Kleinberg2002.Basic.X` at the root)."""
     path = '/'.join(module.split('.')) + '.lean'
     base = SOURCE_DIRS.get(module.split('.')[0])
     if base and (ROOT / base / path).is_file():

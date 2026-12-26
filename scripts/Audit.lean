@@ -18,6 +18,7 @@ import all Kleinberg2002.Antichains.Theorem32
 import all Kleinberg2002.Basic.Algebra.BigOperators.IteMem
 import all Kleinberg2002.Basic.Algebra.Order.AbsCast
 import all Kleinberg2002.Basic.Combinatorics.SimpleGraph.SupEdge
+import all Kleinberg2002.Basic.Data.Fintype.Fin
 import all Kleinberg2002.Basic.Data.List.TakeWhile
 import all Kleinberg2002.CentroidBased.Basic
 import all Kleinberg2002.CentroidBased.Construction

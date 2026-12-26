@@ -1,0 +1,216 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Kleinberg 2002: an impossibility theorem for clustering"
+  description: >-
+    A Lean 4 formalization of Kleinberg, "An Impossibility Theorem for Clustering" (NIPS 2002). A
+    clustering function takes the distances between n points and returns a partition of the points. The
+    paper shows that, for n >= 2, no clustering function has three simple properties: Scale-Invariance,
+    Richness (every partition is a possible result) and Consistency (the result does not change when
+    distances shrink within its clusters and grow between them).
+
+
+    Proved: the impossibility theorem; that, for n >= 3, single-linkage has any two of the properties, with a
+    suitable stopping condition; that the possible sets of results of the functions with Scale-Invariance and
+    Consistency are the nonempty antichains of partitions, also when the distances are metrics, and, for the
+    necessity of the antichain, when they come from points in a Euclidean space; that no centroid-based
+    clustering function with k >= 2 centroids, such as k-means or k-median, is consistent when n is large
+    enough in terms of k; and the paper's claims on relaxations of Consistency.
+
+
+    Three claims of the paper hold only with a condition, which the formalization states and shows to be
+    needed: single-linkage with the scale-alpha stopping condition, for 0 < alpha < 1, gives every partition
+    on the metrics exactly when alpha (n - 1) >= 1; the antichain must be nonempty; and the last claim, on a
+    weaker variant of Consistency, needs n >= 3.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.LG", "stat.ML", "math.CO"]
+  msc2020: ["62H30", "68T09", "91B14", "06A07"]
+
+sources:
+  - title: "An Impossibility Theorem for Clustering"
+    authors:
+      - "Jon Kleinberg"
+    id: "https://proceedings.neurips.cc/paper_files/paper/2002/hash/43e4e6a6f341e00671e123714de019a8-Abstract.html"
+    type: "article"
+    location: "Advances in Neural Information Processing Systems 15 (NIPS 2002), 463-470"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Towards Property-Based Classification of Clustering Paradigms"
+    authors:
+      - "Margareta Ackerman"
+      - "Shai Ben-David"
+      - "David Loker"
+    id: "https://proceedings.neurips.cc/paper_files/paper/2010/hash/f93882cbd8fc7fb794c1011d63be6fb6-Abstract.html"
+    type: "article"
+    location: "Advances in Neural Information Processing Systems 23 (NIPS 2010), 10-18"
+    relationship: "adapts"
+    note: >-
+      The argument of its Theorem 1, for outer-consistency, proves the paper's claim on
+      Refinement-Consistency, which the paper states without a proof.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is formalized and proved: Theorems 2.1,
+    2.2, 3.1, 3.2 and 4.1, the claims inside their proofs, the claims of the running text, and those of
+    Section 5. Theorem 2.2 (b) for metrics, Theorem 3.2 and the last claim of Section 5 carry the
+    condition without which they are false. The motivation, the interpretation of the theorems and the
+    account of other axiomatic approaches are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper): a main session
+        that wrote the inventory, the statements, the proofs, the Challenge and the documents, and
+        sub-agents of the same model as independent reviewers of the statements, of the proofs against
+        the paper, and of the report and its account of the literature.
+      cost:
+        wall_time: "1.0 h elapsed; 0.5 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs and the report. No person has
+    reviewed the proofs. See docs/Kleinberg2002/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Corrections: Theorem 3.2 is stated for nonempty antichains, since the empty collection is an antichain
+    and not the range of a function; the claim that some function satisfies Scale-Invariance, Richness and
+    the weaker variant of Consistency is stated for n >= 3, and its failure for n = 2 is
+    scaleInvariant_rich_two; the remark that the results hold for metrics is false for Theorem 2.2 (b), and
+    theorem2_2b_metric gives the exact condition. Readings: the points are Fin n; clustering functions
+    defined only on metrics, or only on Euclidean distance functions, are functions on all distance
+    functions whose properties and range are restricted to the class; in Theorem 4.1 every way to break
+    ties, between sets of centroids and between closest centroids, is allowed, R+ contains 0, and the
+    bound on n depends on k alone. Proofs: they follow the paper's arguments where it gives them. The
+    sketch of Theorem 4.1 is completed within its construction: the set Y has one point or two, whichever
+    gives X an even number of points and so two halves of equal size, and k - 2 points far from all others
+    reduce k > 2 to k = 2. The paper gives no proof of Theorem 2.2 and of the claims of Section 5; their
+    proofs are the formalization's own, except that of Refinement-Consistency, which is the argument of
+    Ackerman, Ben-David and Loker (2010, Theorem 1).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: statements against the published pages"
+    - "Claude Opus 5.6 sub-agent: proofs against the paper's arguments"
+    - "Claude Opus 5.6 sub-agents: the report's findings, the proof of Theorem 4.1, and the account of the literature"
+  notes: >-
+    Independent agents checked every statement against the published pages before the proofs were written,
+    compared the proofs with the paper's arguments after them, and checked the report's findings and its
+    literature against the sources. No person has reviewed the work.
+
+alignment:
+  namespace: "Kleinberg2002Challenge"
+  statements:
+    - source: "Theorem 2.1"
+      lean: "Kleinberg2002Challenge.theorem2_1"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "for n >= 2 no clustering function satisfies Scale-Invariance, Richness and Consistency"
+    - source: "Theorem 2.2 (a)"
+      lean: "Kleinberg2002Challenge.theorem2_2a"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "single-linkage with the k-cluster stopping condition satisfies Scale-Invariance and Consistency"
+    - source: "Theorem 2.2 (b)"
+      lean: "Kleinberg2002Challenge.theorem2_2b"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "with the scale-alpha stopping condition, for 0 < alpha < 1 and n >= 3, Scale-Invariance and Richness"
+    - source: "Theorem 2.2 (c)"
+      lean: "Kleinberg2002Challenge.theorem2_2c"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "with the distance-r stopping condition, for r > 0, Richness and Consistency"
+    - source: "Section 2, the results for metrics"
+      lean: "Kleinberg2002Challenge.theorem2_2b_metric"
+      module: "Kleinberg2002.Challenge"
+      status: "proved, in corrected form"
+      note: "for 0 < alpha < 1, on the metrics, the scale-alpha stopping condition gives Richness exactly when alpha (n - 1) >= 1; the paper says that Theorem 2.2 (b) holds for metrics"
+    - source: "Theorem 3.1"
+      lean: "Kleinberg2002Challenge.theorem3_1"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "with Scale-Invariance and Consistency, the range is an antichain"
+    - source: "Section 3, remark after Theorem 3.1 (metrics)"
+      lean: "Kleinberg2002Challenge.theorem3_1_metric"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "the same for clustering functions defined on the metrics"
+    - source: "Section 3, remark after Theorem 3.1 (Euclidean spaces)"
+      lean: "Kleinberg2002Challenge.theorem3_1_euclidean"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "the same for functions defined on the distance functions of n points in a Euclidean space of a given dimension"
+    - source: "Theorem 3.2"
+      lean: "Kleinberg2002Challenge.theorem3_2"
+      module: "Kleinberg2002.Challenge"
+      status: "proved, in corrected form"
+      note: "every nonempty antichain is the range of a function with Scale-Invariance and Consistency; the paper does not exclude the empty antichain"
+    - source: "Theorems 3.1 and 3.2"
+      lean: "Kleinberg2002Challenge.range_characterization"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "the ranges of these functions are the nonempty antichains"
+    - source: "Theorem 4.1"
+      lean: "Kleinberg2002Challenge.theorem4_1"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "for k >= 2, n large enough in terms of k, and g continuous, nondecreasing and unbounded, no (k, g)-centroid clustering function is consistent"
+    - source: "Section 5, Refinement-Consistency"
+      lean: "Kleinberg2002Challenge.refinementConsistent_impossibility"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "the analogue of Theorem 2.1 for Refinement-Consistency, for n >= 2"
+    - source: "Section 5, Near-Richness"
+      lean: "Kleinberg2002Challenge.minScale_nearRich"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "for alpha >= 1 and n >= 2, single-linkage with the distance-(alpha delta) stopping condition satisfies Scale-Invariance and Refinement-Consistency, and gives all partitions but the one into single points"
+    - source: "Section 5, the weaker variant of Consistency"
+      lean: "Kleinberg2002Challenge.exists_weaklyConsistent"
+      module: "Kleinberg2002.Challenge"
+      status: "proved, in corrected form"
+      note: "for n >= 3 some function satisfies it with Scale-Invariance and Richness; the paper does not exclude n = 2"
+    - source: "Section 5, the weaker variant for two points"
+      lean: "Kleinberg2002Challenge.scaleInvariant_rich_two"
+      module: "Kleinberg2002.Challenge"
+      status: "proved: the failure of the printed claim for n = 2"
+      note: "on two points no function satisfies Scale-Invariance and Richness"
+    - source: "Section 2, the distance-r stopping condition"
+      lean: "Kleinberg2002Challenge.sameCluster_distanceStop"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "a check of the definition: two points are in the same cluster exactly when a chain of steps of length at most r joins them"
+    - source: "Section 2, the k-cluster stopping condition"
+      lean: "Kleinberg2002Challenge.card_kClusterStop"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "a check of the definition: there are k clusters"
+    - source: "Section 4, the (k, g)-centroid clustering functions"
+      lean: "Kleinberg2002Challenge.isCentroidClustering_spec"
+      module: "Kleinberg2002.Challenge"
+      status: "proved"
+      note: "a check of the definition: such functions exist for 1 <= k <= n, and give k clusters"
+
+acknowledgements: >-
+  Mathlib (partitions of finite sets, connected components of graphs, sorted lists, Euclidean spaces).

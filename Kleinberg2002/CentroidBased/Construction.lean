@@ -244,9 +244,10 @@ theorem isTransformation_centroidDist {k s : ℕ} {ρ ε r q R : ℝ≥0} {hρ :
     simp only [centroidDist, hij, ite_false]
     exact le_rfl
 
-/-- The constants of the proof. The distance `r` is the largest with `g(r) = g(0) + 1`, so that `g` is
-larger than `g(r)` just after `r`; `ε < r` and `q > r` are close to `r`, `ρ` is close to `0`, and `R` is
-large. -/
+/-- The constants of the proof, with `g(r) < g(q)` for the first distance function, `g(ρ) + 2 g(q) < 3 g(ε)`
+for the second, and `n g(q) < g(R)` for the far points. The distance `r` is the largest with
+`g(r) = g(0) + 1`, so that `g` is larger than `g(r)` just after `r`; `ε < r` and `q > r` are close to `r`,
+`ρ` is close to `0`, and `R` is large. -/
 theorem exists_constants {g : ℝ≥0 → ℝ≥0} (hg : Continuous g) (hmono : Monotone g)
     (hunb : ¬ BddAbove (Set.range g)) (n : ℕ) :
     ∃ ρ ε r q R : ℝ≥0, 0 < ρ ∧ ρ < ε ∧ ε < r ∧ r < q ∧ q ≤ R ∧ g r < g q ∧ g ρ + 2 * g q < 3 * g ε ∧

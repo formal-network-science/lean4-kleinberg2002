@@ -1,12 +1,5 @@
 # The results the paper cites
 
-One directory per source, `Kleinberg2002/External/<Source>/`, with modules
-`Kleinberg2002.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
-statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `Kleinberg2002/Basic/` and the libraries
-this repository requires, never the paper's library.
-
-A source that another repository of the collection already formalizes (lean4-netsci, a hub's
-library, or the repository of a paper) is not formalized again: its statement here is proved from
-that repository's theorem (lean4-netsci, docs/CONVENTIONS.md, Sections 4 and 6).
+The paper's proofs use no cited result, so this directory has no module. The report,
+[`docs/Kleinberg2002/REPORT.md`](../../docs/Kleinberg2002/REPORT.md), Section 2, says what the citations are
+for.
