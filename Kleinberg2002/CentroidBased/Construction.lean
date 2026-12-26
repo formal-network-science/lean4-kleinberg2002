@@ -8,7 +8,8 @@ public import Mathlib.Topology.Instances.NNReal.Lemmas
 The points are divided into a set `X` of `n - k` points, a set `Y` of two points and `k - 2` single
 points far from all others. For `k = 2` this is the paper's construction, with `γ m = 2`. The distance
 is `r` in `X`, `ε < r` in `Y`, and `q = r + δ > r` between `X` and `Y`. For the second distance function,
-`X` is divided into two halves, and the distance within each half is reduced to `ε`. -/
+`X` is divided into two halves, and the distance within each half is reduced to `ε`. The paper takes
+halves of equal size; when `n - k` is odd, their sizes differ by one here. -/
 
 @[expose] public section
 
@@ -22,7 +23,7 @@ variable {n : ℕ}
 block of its own for each point before. -/
 def block (k : ℕ) (i : Fin n) : ℕ := if i.val < k - 2 then i.val + 2 else if i.val < k then 1 else 0
 
-/-- The first half of `X`. -/
+/-- Among the points of `X`, those of its first half. -/
 def InFirstHalf (k : ℕ) (i : Fin n) : Prop := i.val < k + (n - k) / 2
 
 open Classical in

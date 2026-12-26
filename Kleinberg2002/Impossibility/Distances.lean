@@ -96,9 +96,30 @@ theorem twoLevel_isMetric (Γ : Partition n) {a b : ℝ} (ha : 0 < a) (hb : 0 < 
     (twoLevel Γ a b ha hb).IsMetric :=
   threeLevel_isMetric le_rfl ha hab le_rfl hb hb
 
-/-- Two distinct points at the distance `a`. -/
+/-- There is a metric on `n` points: the distance `1` between distinct points. -/
 theorem exists_isMetric (n : ℕ) : ∃ d : DistanceFunction n, d.IsMetric :=
   ⟨twoLevel ⊥ 1 1 one_pos one_pos, twoLevel_isMetric ⊥ one_pos one_pos le_rfl⟩
+
+/-- Positive numbers `a < b` with `a` at most every distance between two points in the same cluster of
+`Γ`, and `b` at least every distance between points in different clusters. -/
+theorem exists_bounds (d : DistanceFunction n) (Γ : Partition n) :
+    ∃ a b : ℝ, 0 < a ∧ a < b ∧ (∀ i j, i ≠ j → SameCluster Γ i j → a ≤ d.dist i j) ∧
+      ∀ i j, ¬ SameCluster Γ i j → d.dist i j ≤ b := by
+  classical
+  obtain ⟨a, ha, hle⟩ : ∃ a : ℝ, 0 < a ∧ ∀ i j, i ≠ j → a ≤ d.dist i j := by
+    let P := Finset.univ.filter fun e : Fin n × Fin n => e.1 ≠ e.2
+    rcases P.eq_empty_or_nonempty with hP | hP
+    · refine ⟨1, one_pos, fun i j hij => ?_⟩
+      have : (i, j) ∈ P := by simp [P, hij]
+      simp [hP] at this
+    · obtain ⟨e, he, hmin⟩ := P.exists_min_image (fun e => d.dist e.1 e.2) hP
+      exact ⟨d.dist e.1 e.2, d.dist_pos (by simpa [P] using he),
+        fun i j hij => hmin (i, j) (by simp [P, hij])⟩
+  obtain ⟨b, hb⟩ : ∃ b : ℝ, ∀ i j, d.dist i j ≤ b := by
+    obtain ⟨b, hb⟩ := (Set.finite_range fun e : Fin n × Fin n => d.dist e.1 e.2).bddAbove
+    exact ⟨b, fun i j => hb ⟨(i, j), rfl⟩⟩
+  exact ⟨a, max b (a + 1), ha, lt_max_of_lt_right (lt_add_one a), fun i j hij _ => hle i j hij,
+    fun i j _ => (hb i j).trans (le_max_left _ _)⟩
 
 end DistanceFunction
 
@@ -109,13 +130,6 @@ theorem ScaleInvariant.on {f : ClusteringFunction n} (h : ScaleInvariant f)
 
 theorem Consistent.on {f : ClusteringFunction n} (h : Consistent f) (𝒟 : Set (DistanceFunction n)) :
     ConsistentOn 𝒟 f := fun d _ d' _ => h d d'
-
-theorem scaleInvariantOn_univ {f : ClusteringFunction n} :
-    ScaleInvariantOn Set.univ f ↔ ScaleInvariant f :=
-  ⟨fun h d α hα => h d trivial α hα trivial, fun h => h.on _⟩
-
-theorem consistentOn_univ {f : ClusteringFunction n} : ConsistentOn Set.univ f ↔ Consistent f :=
-  ⟨fun h d d' => h d trivial d' trivial, fun h => h.on _⟩
 
 theorem RichOn.rich {𝒟 : Set (DistanceFunction n)} {f : ClusteringFunction n} (h : RichOn 𝒟 f) :
     Rich f :=

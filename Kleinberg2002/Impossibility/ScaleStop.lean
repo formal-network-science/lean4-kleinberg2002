@@ -79,7 +79,7 @@ theorem scaleInvariant_scaleStop (α : ℝ) :
 /-- A partition into two clusters or more is the output for the distance `α` within its clusters and `1`
 between them, which is a metric. -/
 theorem scaleStop_twoLevel {α : ℝ} (hα : 0 < α) (hα' : α < 1) {Γ : Partition n}
-    (hΓ : Γ ≠ oneCluster n) : singleLinkage (scaleStop α) (twoLevel Γ α 1 hα one_pos) = Γ := by
+    (hΓ : Γ ≠ (⊤ : Partition n)) : singleLinkage (scaleStop α) (twoLevel Γ α 1 hα one_pos) = Γ := by
   obtain ⟨i, j, hij⟩ := exists_not_sameCluster hΓ
   have hle : ∀ i j, (twoLevel Γ α 1 hα one_pos).dist i j ≤ 1 := fun i j => by
     by_cases h : SameCluster Γ i j
@@ -98,9 +98,9 @@ theorem theorem2_2b {α : ℝ} (hα : 0 < α) (hα' : α < 1) (hn : 3 ≤ n) :
     ScaleInvariant (singleLinkage (scaleStop α) : ClusteringFunction n) ∧
       Rich (singleLinkage (scaleStop α) : ClusteringFunction n) := by
   refine ⟨scaleInvariant_scaleStop α, Set.eq_univ_of_forall fun Γ => ?_⟩
-  by_cases hΓ : Γ = oneCluster n
+  by_cases hΓ : Γ = (⊤ : Partition n)
   · subst hΓ
-    refine ⟨pathDist n α 1 hα one_pos, eq_oneCluster_of_consecutive fun i j hij => ?_⟩
+    refine ⟨pathDist n α 1 hα one_pos, eq_top_of_consecutive fun i j hij => ?_⟩
     have hne : i ≠ j := fun h => by rw [h] at hij; omega
     have hmax : (pathDist n α 1 hα one_pos).maxDist = 1 := by
       refine maxDist_eq (i := ⟨0, by omega⟩) (j := ⟨2, by omega⟩) (fun i j => ?_) ?_
@@ -120,7 +120,7 @@ theorem theorem2_2b_metric {α : ℝ} (hα : 0 < α) (hα' : α < 1) (hn : 2 ≤
       1 ≤ α * (n - 1) := by
   constructor
   · intro h
-    obtain ⟨d, hd, hone⟩ : oneCluster n ∈ (singleLinkage (scaleStop α) : ClusteringFunction n) ''
+    obtain ⟨d, hd, hone⟩ : (⊤ : Partition n) ∈ (singleLinkage (scaleStop α) : ClusteringFunction n) ''
         {d | d.IsMetric} := h ▸ Set.mem_univ _
     have hd : d.IsMetric := hd
     obtain ⟨i, j, hij⟩ := exists_dist_eq_maxDist (one_le_two.trans hn) d
@@ -128,7 +128,7 @@ theorem theorem2_2b_metric {α : ℝ} (hα : 0 < α) (hα' : α < 1) (hn : 2 ≤
       (d.dist_pos (i := ⟨0, by omega⟩) (j := ⟨1, by omega⟩) (by simp)).trans_le
         (dist_le_maxDist d _ _)
     -- a path of steps of length at most `α ρ*` from `i` to `j`
-    have hreach := sameCluster_oneCluster (n := n) (i := i) (j := j)
+    have hreach := sameCluster_top (n := n) (i := i) (j := j)
     rw [← hone] at hreach
     obtain ⟨p, hp⟩ := (sameCluster_components.1 hreach).exists_isPath
     have hlen : p.length ≤ n - 1 := by
@@ -157,9 +157,9 @@ theorem theorem2_2b_metric {α : ℝ} (hα : 0 < α) (hα' : α < 1) (hn : 2 ≤
     exact le_of_mul_le_mul_right h4 hpos
   · intro h
     refine Set.eq_univ_of_forall fun Γ => ?_
-    by_cases hΓ : Γ = oneCluster n
+    by_cases hΓ : Γ = (⊤ : Partition n)
     · subst hΓ
-      refine ⟨lineDist n, lineDist_isMetric n, eq_oneCluster_of_consecutive fun i j hij => ?_⟩
+      refine ⟨lineDist n, lineDist_isMetric n, eq_top_of_consecutive fun i j hij => ?_⟩
       refine sameCluster_of_dist_le (r := α * (lineDist n).maxDist) ?_
       rw [maxDist_lineDist (one_le_two.trans hn)]
       refine le_trans (le_of_eq ?_) h

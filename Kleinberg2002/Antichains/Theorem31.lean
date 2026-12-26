@@ -1,5 +1,6 @@
 module
 
+public import Kleinberg2002.Basic.Algebra.Order.AbsCast
 public import Kleinberg2002.Impossibility.Distances
 
 /-! # Theorem 3.1: the range is an antichain
@@ -29,27 +30,6 @@ def Conforms (d : DistanceFunction n) (a b : ℝ) (Γ : Partition n) : Prop :=
 def ForcingOn (𝒟 : Set (DistanceFunction n)) (f : ClusteringFunction n) (Γ : Partition n) (a b : ℝ) :
     Prop :=
   ∀ d ∈ 𝒟, Conforms d a b Γ → f d = Γ
-
-/-- Positive numbers `a < b` with `a` at most every distance between two points in the same cluster of
-`Γ`, and `b` at least every distance between points in different clusters. -/
-theorem exists_bounds (d : DistanceFunction n) (Γ : Partition n) :
-    ∃ a b : ℝ, 0 < a ∧ a < b ∧ (∀ i j, i ≠ j → SameCluster Γ i j → a ≤ d.dist i j) ∧
-      ∀ i j, ¬ SameCluster Γ i j → d.dist i j ≤ b := by
-  classical
-  obtain ⟨a, ha, hle⟩ : ∃ a : ℝ, 0 < a ∧ ∀ i j, i ≠ j → a ≤ d.dist i j := by
-    let P := Finset.univ.filter fun e : Fin n × Fin n => e.1 ≠ e.2
-    rcases P.eq_empty_or_nonempty with hP | hP
-    · refine ⟨1, one_pos, fun i j hij => ?_⟩
-      have : (i, j) ∈ P := by simp [P, hij]
-      simp [hP] at this
-    · obtain ⟨e, he, hmin⟩ := P.exists_min_image (fun e => d.dist e.1 e.2) hP
-      exact ⟨d.dist e.1 e.2, d.dist_pos (by simpa [P] using he),
-        fun i j hij => hmin (i, j) (by simp [P, hij])⟩
-  obtain ⟨b, hb⟩ : ∃ b : ℝ, ∀ i j, d.dist i j ≤ b := by
-    obtain ⟨b, hb⟩ := (Set.finite_range fun e : Fin n × Fin n => d.dist e.1 e.2).bddAbove
-    exact ⟨b, fun i j => hb ⟨(i, j), rfl⟩⟩
-  exact ⟨a, max b (a + 1), ha, lt_max_of_lt_right (lt_add_one a), fun i j hij _ => hle i j hij,
-    fun i j _ => (hb i j).trans (le_max_left _ _)⟩
 
 /-- **Proof of Theorem 3.1** (`clm:forcing`). If `f` satisfies Consistency, every partition in its range
 has a forcing pair of positive numbers `a < b`. -/
@@ -115,8 +95,8 @@ theorem isAntichain_image (hscale : ∀ d ∈ 𝒟, ∀ (α : ℝ) (hα : 0 < α
 
 /-! ### All distance functions, and the metrics -/
 
-/-- The distance function of the paper's proof takes the values `ε`, `a₁` and `b₁`. When `ε ≤ a₁`, it is a
-metric. -/
+/-- The distance function with the values `ε`, `a₁` and `b₁` has the properties that the paper's proof asks
+for, with `a₂ = a₁`. When `ε ≤ a₁`, it is a metric. -/
 theorem hasSeparated_isMetric : HasSeparated {d : DistanceFunction n | d.IsMetric} := by
   intro Γ₀ Γ₁ h01 a₁ b₁ ha₁ hab₁
   refine ⟨a₁, ha₁, le_rfl, fun ε hε => ?_⟩
@@ -166,19 +146,8 @@ theorem clusterIndex_eq_iff {Γ : Partition n} {i j : Fin n} :
     clusterIndex Γ i = clusterIndex Γ j ↔ SameCluster Γ i j := by
   rw [clusterIndex, clusterIndex, Fin.val_inj, leastPoint_eq_iff]
 
-theorem one_le_abs_sub_of_ne {a b : ℕ} (h : a ≠ b) : (1 : ℝ) ≤ |(a : ℝ) - b| := by
-  have h1 : (1 : ℤ) ≤ |(a : ℤ) - b| := Int.one_le_abs (sub_ne_zero.2 (by exact_mod_cast h))
-  exact_mod_cast h1
-
-theorem abs_sub_le_of_lt {a b n : ℕ} (ha : a < n) (hb : b < n) : |(a : ℝ) - b| ≤ n := by
-  have h1 : (a : ℝ) < n := by exact_mod_cast ha
-  have h2 : (b : ℝ) < n := by exact_mod_cast hb
-  have h3 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-  have h4 : (0 : ℝ) ≤ b := Nat.cast_nonneg b
-  exact abs_le.2 ⟨by linarith, by linarith⟩
-
-/-- On a line, the clusters of `Γ₁` far apart, the clusters of `Γ₀` in each at distances of the order of
-`a₁ / n`, and the points of each cluster of `Γ₀` close together. Here `a₂ = a₁ / (4 n)`. -/
+/-- On a line, the clusters of `Γ₁` are far apart, the clusters of `Γ₀` in each are placed at multiples of
+`a₁ / (2 n)`, and the points of each cluster of `Γ₀` are close together. Here `a₂ = a₁ / (4 n)`. -/
 theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
     HasSeparated {d : DistanceFunction n | d.IsEuclidean m} := by
   intro Γ₀ Γ₁ h01 a₁ b₁ ha₁ hab₁
@@ -212,12 +181,12 @@ theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
   have t0 : ∀ i j : Fin n, |A * ((clusterIndex Γ₀ i : ℝ) - clusterIndex Γ₀ j)| ≤ a₁ / 2 := by
     intro i j
     rw [abs_mul, abs_of_pos hA0, ← hAn]
-    exact mul_le_mul_of_nonneg_left (abs_sub_le_of_lt (clusterIndex_lt _ _) (clusterIndex_lt _ _))
+    exact mul_le_mul_of_nonneg_left (Nat.abs_cast_sub_cast_le (clusterIndex_lt _ _).le (clusterIndex_lt _ _).le)
       hA0.le
   have tE : ∀ i j : Fin n, |E * ((i.val : ℝ) - j.val)| ≤ E * n := by
     intro i j
     rw [abs_mul, abs_of_pos hE0]
-    exact mul_le_mul_of_nonneg_left (abs_sub_le_of_lt i.isLt j.isLt) hE0.le
+    exact mul_le_mul_of_nonneg_left (Nat.abs_cast_sub_cast_le i.isLt.le j.isLt.le) hE0.le
   have c0 : ∀ i j, SameCluster Γ₀ i j → |x i - x j| = E * |(i.val : ℝ) - j.val| := by
     intro i j h
     rw [hx, clusterIndex_eq_iff.2 h, clusterIndex_eq_iff.2 (le_iff_sameCluster.1 h01 i j h), sub_self,
@@ -228,7 +197,7 @@ theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
     have h1 : A ≤ |A * ((clusterIndex Γ₀ i : ℝ) - clusterIndex Γ₀ j)| := by
       rw [abs_mul, abs_of_pos hA0]
       exact le_mul_of_one_le_right hA0.le
-        (one_le_abs_sub_of_ne fun e => h' (clusterIndex_eq_iff.1 e))
+        (Nat.one_le_abs_cast_sub_cast fun e => h' (clusterIndex_eq_iff.1 e))
     have h2 := tE i j
     have h3 := t0 i j
     rw [hx, clusterIndex_eq_iff.2 h, sub_self, mul_zero, zero_add]
@@ -244,7 +213,7 @@ theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
     have h1 : B ≤ |B * ((clusterIndex Γ₁ i : ℝ) - clusterIndex Γ₁ j)| := by
       rw [abs_mul, abs_of_pos hB0]
       exact le_mul_of_one_le_right hB0.le
-        (one_le_abs_sub_of_ne fun e => h (clusterIndex_eq_iff.1 e))
+        (Nat.one_le_abs_cast_sub_cast fun e => h (clusterIndex_eq_iff.1 e))
     have h2 := tE i j
     have h3 := t0 i j
     have h4 := abs_sub_abs_le_abs_add (B * ((clusterIndex Γ₁ i : ℝ) - clusterIndex Γ₁ j))
@@ -262,7 +231,7 @@ theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
       by_cases h1 : SameCluster Γ₁ i j
       · by_cases h0 : SameCluster Γ₀ i j
         · rw [c0 i j h0] at h
-          have := one_le_abs_sub_of_ne (fun e => hij (Fin.ext e) : i.val ≠ j.val)
+          have := Nat.one_le_abs_cast_sub_cast (fun e => hij (Fin.ext e) : i.val ≠ j.val)
           nlinarith
         · have := (c1 i j h1 h0).1
           linarith
@@ -278,7 +247,7 @@ theorem hasSeparated_isEuclidean {m : ℕ} (hm : 1 ≤ m) :
   · rw [PiLp.dist_single_same, Real.dist_eq]
   · change |x i - x j| ≤ ε
     rw [c0 i j h]
-    exact (mul_le_mul_of_nonneg_left (abs_sub_le_of_lt i.isLt j.isLt) hE0.le).trans hEε
+    exact (mul_le_mul_of_nonneg_left (Nat.abs_cast_sub_cast_le i.isLt.le j.isLt.le) hE0.le).trans hEε
 
 /-- **Theorem 3.1 for `n` points in a Euclidean space** (`rem:restricted-euclidean`), of a given
 dimension `m`. -/

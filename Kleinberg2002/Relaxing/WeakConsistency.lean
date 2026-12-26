@@ -59,7 +59,7 @@ theorem weakExample_richOn_metric (hn : 3 ≤ n) : RichOn {d | d.IsMetric} (weak
       weakExample_of_isConstant fun i j i' j' h h' => ?_⟩
     rw [twoLevel_ne _ _ fun e => h (sameCluster_bot.1 e),
       twoLevel_ne _ _ fun e => h' (sameCluster_bot.1 e)]
-  by_cases h1 : Γ = oneCluster n
+  by_cases h1 : Γ = (⊤ : Partition n)
   · subst h1
     have h01 : (pathDist n 1 2 one_pos two_pos).dist ⟨0, by omega⟩ ⟨1, by omega⟩ = 1 := by
       simp [pathDist]
@@ -70,7 +70,7 @@ theorem weakExample_richOn_metric (hn : 3 ≤ n) : RichOn {d | d.IsMetric} (weak
       have := h ⟨0, by omega⟩ ⟨1, by omega⟩ ⟨0, by omega⟩ ⟨2, by omega⟩ (by simp) (by simp)
       rw [h01, h02] at this
       norm_num at this]
-    refine eq_oneCluster_of_consecutive fun i j hij => ?_
+    refine eq_top_of_consecutive fun i j hij => ?_
     have hne : i ≠ j := fun h => by rw [h] at hij; omega
     have hmin : (pathDist n 1 2 one_pos two_pos).minDist = 1 := by
       refine minDist_eq (fun x y hxy => ?_) (by simp) h01
@@ -133,7 +133,7 @@ theorem scaleInvariant_rich_two (f : ClusteringFunction 2) : ¬ (ScaleInvariant 
       · simp
     rw [heq, hs]
   obtain ⟨d, hd⟩ : (⊥ : Partition 2) ∈ Set.range f := hr ▸ Set.mem_univ _
-  obtain ⟨d', hd'⟩ : oneCluster 2 ∈ Set.range f := hr ▸ Set.mem_univ _
-  exact bot_ne_oneCluster le_rfl (hd.symm.trans ((hconst d' d).trans hd'))
+  obtain ⟨d', hd'⟩ : (⊤ : Partition 2) ∈ Set.range f := hr ▸ Set.mem_univ _
+  exact bot_ne_top_of_two_le le_rfl (hd.symm.trans ((hconst d' d).trans hd'))
 
 end Kleinberg2002

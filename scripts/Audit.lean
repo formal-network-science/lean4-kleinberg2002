@@ -15,6 +15,8 @@ import all Kleinberg2002.Antichains.SumOfPairs
 import all Kleinberg2002.Antichains.Theorem21
 import all Kleinberg2002.Antichains.Theorem31
 import all Kleinberg2002.Antichains.Theorem32
+import all Kleinberg2002.Basic.Algebra.BigOperators.IteMem
+import all Kleinberg2002.Basic.Algebra.Order.AbsCast
 import all Kleinberg2002.Basic.Combinatorics.SimpleGraph.SupEdge
 import all Kleinberg2002.Basic.Data.List.TakeWhile
 import all Kleinberg2002.CentroidBased.Basic
@@ -95,6 +97,7 @@ meta def paperResults : List (String × Name) :=
    ("rem:tradeoff-r", ``Kleinberg2002.not_scaleInvariant_distanceStop),
    ("rem:tradeoff-scale", ``Kleinberg2002.not_consistent_scaleStop),
    ("rem:metric-2.1", ``Kleinberg2002.theorem2_1_metric),
+   ("rem:metric-2.2a", ``Kleinberg2002.theorem2_2a_metric),
    ("rem:metric-2.2b", ``Kleinberg2002.theorem2_2b_metric),
    ("rem:metric-2.2c", ``Kleinberg2002.theorem2_2c_metric),
    ("rem:metric-3.2", ``Kleinberg2002.theorem3_2_metric),
@@ -106,16 +109,19 @@ meta def paperResults : List (String × Name) :=
    ("rem:restricted-euclidean", ``Kleinberg2002.theorem3_1_euclidean),
    ("rem:restricted-euclidean-any", ``Kleinberg2002.theorem3_1_euclidean_any),
    ("rem:euclidean-2.1", ``Kleinberg2002.theorem2_1_euclidean),
+   ("rem:euclidean-2.1-any", ``Kleinberg2002.theorem2_1_euclidean_any),
    ("thm:3.2", ``Kleinberg2002.theorem3_2),
+   ("rem:sum-of-pairs", ``Kleinberg2002.sumOfPairs_spec),
    ("clm:range", ``Kleinberg2002.exists_isMetric_sumOfPairs_eq),
    ("clm:delta", ``Kleinberg2002.pairSum_sub_le),
    ("rem:characterization", ``Kleinberg2002.range_characterization),
    ("rem:k-range", ``Kleinberg2002.range_kClusterStop),
    ("rem:k-range-antichain", ``Kleinberg2002.isAntichain_card_eq),
-   ("rem:sum-of-pairs", ``Kleinberg2002.sumOfPairs_spec),
    ("rem:all-partitions", ``Kleinberg2002.pairSum_bot_lt),
    ("thm:4.1", ``Kleinberg2002.not_consistent_of_isCentroidClustering),
    ("thm:4.1", ``Kleinberg2002.theorem4_1),
+   ("clm:first", ``Kleinberg2002.sameCluster_first),
+   ("clm:second", ``Kleinberg2002.centroids_second),
    ("rem:k-median", ``Kleinberg2002.kMedian_not_consistent),
    ("rem:k-means", ``Kleinberg2002.kMeans_not_consistent),
    ("rem:k-clusters", ``Kleinberg2002.isCentroidClustering_spec),

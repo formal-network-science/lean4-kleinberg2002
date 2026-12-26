@@ -75,16 +75,9 @@ theorem exists_sameCluster_of_ne_bot {Γ : Partition n} (h : Γ ≠ ⊥) :
     exact SameCluster.refl _ _
 
 open Classical in
-/-- The partition with one cluster. -/
-noncomputable def oneCluster (n : ℕ) : Partition n := Finpartition.ofSetoid ⊤
-
-open Classical in
 theorem sameCluster_ofSetoid {s : Setoid (Fin n)} {i j : Fin n} :
     SameCluster (Finpartition.ofSetoid s : Partition n) i j ↔ s i j := by
   rw [sameCluster_comm, sameCluster_iff_mem_part, Finpartition.mem_part_ofSetoid_iff_rel]
-
-theorem sameCluster_oneCluster {i j : Fin n} : SameCluster (oneCluster n) i j :=
-  sameCluster_ofSetoid.2 trivial
 
 open Classical in
 /-- The partition of the points by the values of a function. -/
@@ -94,6 +87,10 @@ noncomputable def ofLabel {β : Type*} (c : Fin n → β) : Partition n :=
 theorem sameCluster_ofLabel {β : Type*} {c : Fin n → β} {i j : Fin n} :
     SameCluster (ofLabel c) i j ↔ c i = c j :=
   sameCluster_ofSetoid
+
+/-- In the partition `⊤` all points are in one cluster. -/
+theorem sameCluster_top {i j : Fin n} : SameCluster (⊤ : Partition n) i j :=
+  le_iff_sameCluster.1 (le_top (a := ofLabel fun _ => ())) i j (sameCluster_ofLabel.2 rfl)
 
 /-- The least point of the cluster of `i`. -/
 def leastPoint (Γ : Partition n) (i : Fin n) : Fin n :=
@@ -166,22 +163,22 @@ theorem eq_of_le_of_card_eq {Γ Γ' : Partition n} (h : Γ ≤ Γ')
 
 theorem card_bot : (⊥ : Partition n).parts.card = n := by simp
 
-theorem card_oneCluster (hn : 1 ≤ n) : (oneCluster n).parts.card = 1 := by
+theorem card_top (hn : 1 ≤ n) : (⊤ : Partition n).parts.card = 1 := by
   rw [Finset.card_eq_one]
-  refine ⟨(oneCluster n).part ⟨0, hn⟩, Finset.eq_singleton_iff_unique_mem.2
+  refine ⟨(⊤ : Partition n).part ⟨0, hn⟩, Finset.eq_singleton_iff_unique_mem.2
     ⟨part_mem_parts _ _, fun C hC => ?_⟩⟩
   obtain ⟨i, rfl⟩ := exists_part_eq hC
-  exact sameCluster_iff_part_eq.1 sameCluster_oneCluster
+  exact sameCluster_iff_part_eq.1 sameCluster_top
 
-/-- A partition other than `oneCluster` has two points in different clusters. -/
-theorem exists_not_sameCluster {Γ : Partition n} (h : Γ ≠ oneCluster n) :
+/-- A partition other than `⊤` has two points in different clusters. -/
+theorem exists_not_sameCluster {Γ : Partition n} (h : Γ ≠ (⊤ : Partition n)) :
     ∃ i j, ¬ SameCluster Γ i j := by
   by_contra! H
-  exact h (eq_of_sameCluster_iff fun i j => iff_of_true (H i j) sameCluster_oneCluster)
+  exact h (eq_of_sameCluster_iff fun i j => iff_of_true (H i j) sameCluster_top)
 
 /-- A partition in which consecutive points are in the same cluster has one cluster. -/
-theorem eq_oneCluster_of_consecutive {Γ : Partition n}
-    (h : ∀ i j : Fin n, i.val + 1 = j.val → SameCluster Γ i j) : Γ = oneCluster n := by
+theorem eq_top_of_consecutive {Γ : Partition n}
+    (h : ∀ i j : Fin n, i.val + 1 = j.val → SameCluster Γ i j) : Γ = (⊤ : Partition n) := by
   have key : ∀ (m : ℕ) (i j : Fin n), i.val + m = j.val → SameCluster Γ i j := by
     intro m
     induction m with
@@ -190,14 +187,14 @@ theorem eq_oneCluster_of_consecutive {Γ : Partition n}
       intro i j hij
       have hlt := j.isLt
       exact (ih i ⟨i.val + m, by omega⟩ rfl).trans (h _ _ (by simp only; omega))
-  refine eq_of_sameCluster_iff fun i j => iff_of_true ?_ sameCluster_oneCluster
+  refine eq_of_sameCluster_iff fun i j => iff_of_true ?_ sameCluster_top
   rcases le_total i.val j.val with hij | hij
   · exact key (j.val - i.val) i j (by omega)
   · exact (key (i.val - j.val) j i (by omega)).symm
 
-theorem bot_ne_oneCluster (hn : 2 ≤ n) : (⊥ : Partition n) ≠ oneCluster n := fun h => by
+theorem bot_ne_top_of_two_le (hn : 2 ≤ n) : (⊥ : Partition n) ≠ (⊤ : Partition n) := fun h => by
   have := congrArg (fun Γ : Partition n => Γ.parts.card) h
-  simp only [card_bot, card_oneCluster (one_le_two.trans hn)] at this
+  simp only [card_bot, card_top (one_le_two.trans hn)] at this
   omega
 
 end Kleinberg2002

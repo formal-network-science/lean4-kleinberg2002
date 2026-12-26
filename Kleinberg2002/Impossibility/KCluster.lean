@@ -46,11 +46,11 @@ theorem card_linkage_le_succ (d : DistanceFunction n) (m : ℕ) :
 
 /-- All the edges give one cluster. -/
 theorem linkage_length (d : DistanceFunction n) :
-    linkage d (edgeList d).length = oneCluster n := by
+    linkage d (edgeList d).length = (⊤ : Partition n) := by
   have key : ∀ i j : Fin n, i < j → SameCluster (linkage d (edgeList d).length) i j :=
     fun i j hij => sameCluster_linkage_of_mem (e := (i, j))
       (by rw [List.take_length]; exact mem_edgeList.2 hij)
-  refine eq_of_sameCluster_iff fun i j => iff_of_true ?_ sameCluster_oneCluster
+  refine eq_of_sameCluster_iff fun i j => iff_of_true ?_ sameCluster_top
   rcases lt_trichotomy i j with h | rfl | h
   exacts [key i j h, SameCluster.refl _ _, (key j i h).symm]
 
@@ -58,7 +58,7 @@ theorem linkage_length (d : DistanceFunction n) :
 theorem exists_card_linkage_eq {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (d : DistanceFunction n) :
     ∃ m, (linkage d m).parts.card = k := by
   have hex : ∃ m, (linkage d m).parts.card ≤ k :=
-    ⟨_, by rwa [linkage_length, card_oneCluster (hk.trans hkn)]⟩
+    ⟨_, by rwa [linkage_length, card_top (hk.trans hkn)]⟩
   classical
   refine ⟨Nat.find hex, le_antisymm (Nat.find_spec hex) ?_⟩
   rcases h : Nat.find hex with _ | m
@@ -129,6 +129,12 @@ theorem theorem2_2a {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
         · exact hex (Or.inr ⟨heq, hlex⟩)
         · exact hex (Or.inl (lt_of_le_of_ne (by linarith) heq))
 
+/-- **Theorem 2.2 (a) for metrics** (`rem:metric-2.2a`). -/
+theorem theorem2_2a_metric {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    ScaleInvariantOn {d | d.IsMetric} (singleLinkage (kClusterStop k) : ClusteringFunction n) ∧
+      ConsistentOn {d | d.IsMetric} (singleLinkage (kClusterStop k) : ClusteringFunction n) :=
+  ⟨(theorem2_2a hk hkn).1.on _, (theorem2_2a hk hkn).2.on _⟩
+
 /-- **Section 3** (`rem:k-range`). The range of single-linkage with the `k`-cluster stopping condition is
 the set of all partitions into `k` sets, also when the distance functions are required to be metrics. -/
 theorem range_kClusterStop {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
@@ -162,8 +168,8 @@ theorem not_rich_kClusterStop {k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (hn : 2 �
   intro h
   rw [Rich, (range_kClusterStop hk hkn).1, Set.eq_univ_iff_forall] at h
   have h1 := h ⊥
-  have h2 := h (oneCluster n)
-  simp only [Set.mem_ofPred_eq, card_bot, card_oneCluster (hk.trans hkn)] at h1 h2
+  have h2 := h (⊤ : Partition n)
+  simp only [Set.mem_ofPred_eq, card_bot, card_top (hk.trans hkn)] at h1 h2
   omega
 
 end Kleinberg2002

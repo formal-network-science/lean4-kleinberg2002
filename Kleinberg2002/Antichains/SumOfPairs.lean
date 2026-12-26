@@ -114,7 +114,6 @@ metric: the distances are smaller than `n⁻³` within the clusters of `Γ` and 
 `Φ_d(Γ') < 1` only for the refinements `Γ'` of `Γ`. -/
 theorem exists_isMetric_sumOfPairs_eq (hA : IsAntichain (· ≤ ·) A) {Γ : Partition n} (hΓ : Γ ∈ A) :
     ∃ d : DistanceFunction n, d.IsMetric ∧ sumOfPairs A hne d = Γ := by
-  have hN : (0 : ℝ) < n + 1 := by positivity
   set ε : ℝ := 1 / (n + 1) ^ 3 with hε
   have hε0 : 0 < ε := by positivity
   have hε1 : ε ≤ 1 := by
@@ -159,7 +158,8 @@ theorem exists_isMetric_sumOfPairs_eq (hA : IsAntichain (· ≤ ·) A) {Γ : Par
   exact hA.eq (sumOfPairs_mem _) hΓ (hrefine _ hle')
 
 /-- **Theorem 3.2, the clustering function** (`rem:sum-of-pairs`). For an antichain `A`, the
-`A`-sum-of-pairs function satisfies Scale-Invariance and Consistency, and its range is `A`. -/
+`A`-sum-of-pairs function satisfies Scale-Invariance and Consistency, and its range is `A`. The case of a
+single partition, which the paper sets aside as trivial, needs no separate argument. -/
 theorem sumOfPairs_spec (hA : IsAntichain (· ≤ ·) A) (hne : A.Nonempty) :
     ScaleInvariant (sumOfPairs A hne) ∧ Consistent (sumOfPairs A hne) ∧
       Set.range (sumOfPairs A hne) = A := by

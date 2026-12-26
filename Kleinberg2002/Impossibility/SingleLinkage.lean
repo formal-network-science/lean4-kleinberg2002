@@ -27,9 +27,6 @@ theorem edgeKey_le_iff {d : DistanceFunction n} {e e' : Fin n × Fin n} :
       d.dist e.1 e.2 = d.dist e'.1 e'.2 ∧ toLex e ≤ toLex e' := by
   simp [edgeKey, Prod.Lex.toLex_le_toLex]
 
-theorem edgeKey_injective (d : DistanceFunction n) : Function.Injective (edgeKey d) :=
-  fun e e' h => by simpa [edgeKey] using congrArg (fun w => ofLex (ofLex w).2) h
-
 theorem dist_le_of_edgeKey_le {d : DistanceFunction n} {e e' : Fin n × Fin n}
     (h : edgeKey d e ≤ edgeKey d e') : d.dist e.1 e.2 ≤ d.dist e'.1 e'.2 := by
   rcases edgeKey_le_iff.1 h with h | h

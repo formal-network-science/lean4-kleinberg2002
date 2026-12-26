@@ -26,6 +26,7 @@ rem:tradeoff-scale	addition	0
 # "The results to follow, both negative and positive, still hold if one does require" the triangle
 # inequality. For Theorem 2.2 (b) this needs alpha (n - 1) >= 1.
 rem:metric-2.1	claim	1	rem:restricted-metric,rem:not-antichain
+rem:metric-2.2a	claim	0	
 rem:metric-2.2b	correction	0	
 rem:metric-2.2c	claim	0	
 rem:metric-3.2	claim	0	
@@ -41,6 +42,7 @@ rem:restricted-metric	claim	1	clm:forcing
 rem:restricted-euclidean	claim	1	clm:forcing
 rem:restricted-euclidean-any	claim	1	clm:forcing
 rem:euclidean-2.1	claim	1	rem:restricted-euclidean,rem:not-antichain
+rem:euclidean-2.1-any	claim	1	rem:restricted-euclidean-any,rem:not-antichain
 # The proof of Theorem 3.2 shows that the A-sum-of-pairs function has the three properties of the theorem
 # (rem:sum-of-pairs, which Section 5 recalls). clm:range is the claim that each partition of A is an
 # output, and clm:delta the inequality Delta(Gamma') <= Delta(Gamma) of the proof of Consistency.
@@ -53,8 +55,11 @@ rem:k-range	claim	0
 rem:k-range-antichain	claim	0	
 rem:all-partitions	claim	0	
 #
-# Section 4. The proof of Theorem 4.1 is a sketch.
-thm:4.1	theorem	1	
+# Section 4. The proof of Theorem 4.1 is a sketch. clm:first and clm:second are its claims on the optimal
+# centroids for the two distance functions.
+thm:4.1	theorem	1	clm:first,clm:second
+clm:first	claim	1	
+clm:second	claim	1	
 rem:k-median	claim	1	thm:4.1
 rem:k-means	claim	1	thm:4.1
 rem:k-clusters	claim	0	

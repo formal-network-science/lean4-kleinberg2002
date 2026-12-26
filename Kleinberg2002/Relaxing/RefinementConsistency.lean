@@ -1,13 +1,17 @@
 module
 
-public import Kleinberg2002.Antichains.Theorem31
+public import Kleinberg2002.Impossibility.Distances
 
 /-! # Section 5: Refinement-Consistency
 
 The relaxations of Consistency, and the analogue of Theorem 2.1 for Refinement-Consistency. The paper
-states the analogue without a proof. Here is one: if `f(d₀)` is the partition into single points, every
-distance function `d` has a multiple `α · d` that is at least `d₀` between any two points, so `f(α · d)`
-is a refinement of the partition into single points, and `f` is constant. -/
+states the analogue without a proof. The proof here is the argument that M. Ackerman, S. Ben-David and
+D. Loker (*Towards Property-Based Classification of Clustering Paradigms*, NIPS 2010, Theorem 1) give for
+outer-consistency, another relaxation of Consistency: if `f(d₀)` is the partition into single points,
+every distance function `d` has a multiple `α · d` that is at least `d₀` between any two points, so
+`f(α · d)` is a refinement of the partition into single points, and `f` is constant. It also gives a
+short proof of Theorem 2.1, `theorem2_1_of_refinementConsistent`, without the antichains of Theorem 3.1;
+the paper's proof is `theorem2_1`. -/
 
 @[expose] public section
 
@@ -30,15 +34,8 @@ theorem RefinementConsistent.weaklyConsistent (h : RefinementConsistent f) : Wea
 def RefinementConsistentOn (𝒟 : Set (DistanceFunction n)) (f : ClusteringFunction n) : Prop :=
   ∀ d ∈ 𝒟, ∀ d' ∈ 𝒟, IsTransformation (f d) d d' → f d' ≤ f d
 
-/-- The weaker variant of Consistency on the class `𝒟`. -/
-def WeaklyConsistentOn (𝒟 : Set (DistanceFunction n)) (f : ClusteringFunction n) : Prop :=
-  ∀ d ∈ 𝒟, ∀ d' ∈ 𝒟, IsTransformation (f d) d d' → f d' ≤ f d ∨ f d ≤ f d'
-
 theorem RefinementConsistent.on (h : RefinementConsistent f) (𝒟 : Set (DistanceFunction n)) :
     RefinementConsistentOn 𝒟 f := fun d _ d' _ => h d d'
-
-theorem WeaklyConsistent.on (h : WeaklyConsistent f) (𝒟 : Set (DistanceFunction n)) :
-    WeaklyConsistentOn 𝒟 f := fun d _ d' _ => h d d'
 
 /-- The impossibility on every class of distance functions that is closed under scaling. -/
 theorem refinementConsistentOn_impossibility (hn : 2 ≤ n) {𝒟 : Set (DistanceFunction n)}
@@ -49,7 +46,7 @@ theorem refinementConsistentOn_impossibility (hn : 2 ≤ n) {𝒟 : Set (Distanc
   have hconst : ∀ d ∈ 𝒟, f d = ⊥ := by
     intro d hd
     obtain ⟨_, b, -, -, -, hb⟩ := exists_bounds d₀ ⊥
-    obtain ⟨a, _, ha, -, hle, -⟩ := exists_bounds d (oneCluster n)
+    obtain ⟨a, _, ha, -, hle, -⟩ := exists_bounds d (⊤ : Partition n)
     -- `α a ≥ b`
     have hα : 0 < max b 1 / a := div_pos (lt_max_of_lt_right one_pos) ha
     have htrans : IsTransformation (f d₀) d₀ (d.scale _ hα) := by
@@ -62,12 +59,12 @@ theorem refinementConsistentOn_impossibility (hn : 2 ≤ n) {𝒟 : Set (Distanc
         calc d₀.dist i j ≤ max b 1 := (hb i j hij).trans (le_max_left _ _)
           _ = max b 1 / a * a := by field_simp
           _ ≤ max b 1 / a * d.dist i j :=
-            mul_le_mul_of_nonneg_left (hle i j hne sameCluster_oneCluster) hα.le
+            mul_le_mul_of_nonneg_left (hle i j hne sameCluster_top) hα.le
     have h1 := hc d₀ hd₀ _ (hscale d hd _ hα) htrans
     rw [h₀, le_bot_iff] at h1
     rw [← hs d hd _ hα (hscale d hd _ hα), h1]
-  obtain ⟨d, hd, h⟩ : oneCluster n ∈ f '' 𝒟 := hr ▸ Set.mem_univ _
-  exact bot_ne_oneCluster hn ((hconst d hd).symm.trans h)
+  obtain ⟨d, hd, h⟩ : (⊤ : Partition n) ∈ f '' 𝒟 := hr ▸ Set.mem_univ _
+  exact bot_ne_top_of_two_le hn ((hconst d hd).symm.trans h)
 
 /-- **Section 5** (`thm:refinement`). There is no clustering function on `n ≥ 2` points that satisfies
 Scale-Invariance, Richness and Refinement-Consistency. -/
@@ -76,6 +73,12 @@ theorem refinementConsistent_impossibility (hn : 2 ≤ n) (f : ClusteringFunctio
   rintro ⟨hs, hr, hc⟩
   exact refinementConsistentOn_impossibility (𝒟 := Set.univ) hn (fun _ _ _ _ => trivial)
     ⟨hs.on _, by rwa [RichOn, Set.image_univ], hc.on _⟩
+
+/-- Theorem 2.1 by another argument than the paper's, that of Ackerman, Ben-David and Loker (2010), which
+does not use Theorem 3.1. -/
+theorem theorem2_1_of_refinementConsistent (hn : 2 ≤ n) (f : ClusteringFunction n) :
+    ¬ (ScaleInvariant f ∧ Rich f ∧ Consistent f) := fun ⟨hs, hr, hc⟩ =>
+  refinementConsistent_impossibility hn f ⟨hs, hr, hc.refinementConsistent⟩
 
 /-- **Section 5** (`thm:refinement-metric`). The same for clustering functions defined on the metrics. -/
 theorem refinementConsistent_impossibility_metric (hn : 2 ≤ n) (f : ClusteringFunction n) :

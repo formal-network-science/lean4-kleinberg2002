@@ -1,14 +1,15 @@
 module
 
+public import Kleinberg2002.Basic.Algebra.BigOperators.IteMem
 public import Kleinberg2002.CentroidBased.Construction
 
 /-! # Theorem 4.1: centroid-based clustering is not consistent
 
 The proof follows the paper's sketch, which describes `k = 2`. For the first distance function, an
 optimal set of `k` centroids has one point in `X`, one in `Y` and each far point, so the clusters are the
-blocks. The second distance function is a transformation of the first for these clusters. For it,
-one centroid in each half of `X` costs less than one in `X` and one in `Y`, so the clusters are not the
-blocks. The far points extend the argument to `k > 2`, and the bound is `n ≥ k + 6`. -/
+blocks. The second distance function is a transformation of the first for these clusters. For it, an
+optimal set of `k` centroids has one point in each half of `X` and each far point, so the clusters are not
+the blocks. The far points extend the argument to `k > 2`, and the bound is `n ≥ k + 6`. -/
 
 @[expose] public section
 
@@ -23,15 +24,9 @@ def IsCentroidClusteringOn (𝒟 : Set (DistanceFunction n)) (k : ℕ) (g : ℝ�
     (f : ClusteringFunction n) : Prop :=
   ∀ d ∈ 𝒟, IsCentroidPartition k g d (f d)
 
-open Classical in
-/-- The sum of a function with one value on `T` and another outside. -/
-theorem sum_ite_mem_eq (T : Finset (Fin n)) (a b : ℝ) :
+theorem sum_ite_mem_fin (T : Finset (Fin n)) (a b : ℝ) :
     ∑ i, (if i ∈ T then a else b) = T.card * a + (n - T.card) * b := by
-  have h : (Finset.univ.filter fun i => i ∉ T).card = n - T.card := by
-    rw [← Finset.compl_filter, Finset.card_compl]; simp
-  have hle : T.card ≤ n := by simpa using T.card_le_univ
-  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, h]
-  simp [Nat.cast_sub hle]
+  rw [Finset.sum_ite_mem_const, Fintype.card_fin]
 
 /-- The objective function, as a real number. -/
 theorem coe_centroidCost (g : ℝ≥0 → ℝ≥0) (d : DistanceFunction n) (T : Finset (Fin n)) :
@@ -49,24 +44,12 @@ theorem injOn_block_of_surj {k : ℕ} (hk : 2 ≤ k) {T : Finset (Fin n)} (hT : 
     obtain ⟨t, ht, hm⟩ := h m (by simpa using hm)
     exact ⟨t, ht, hm⟩
 
-/-- A set of `k` points in different blocks has a point in each block. -/
-theorem surj_block_of_injOn {k : ℕ} (hk : 2 ≤ k) {T : Finset (Fin n)} (hT : T.card = k)
-    (h : Set.InjOn (block k) (T : Set (Fin n))) (m : ℕ) (hm : m < k) : ∃ t ∈ T, block k t = m := by
-  have himage : T.image (block k) = Finset.range k := by
-    refine Finset.eq_of_subset_of_card_le ?_ (by rw [Finset.card_image_of_injOn h, hT]; simp)
-    intro m hm
-    obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hm
-    simp only [Finset.mem_range, block]
-    split_ifs <;> omega
-  have : m ∈ T.image (block k) := himage ▸ Finset.mem_range.2 hm
-  exact Finset.mem_image.1 this
-
 section Proof
 
 variable {k : ℕ} {g : ℝ≥0 → ℝ≥0} {r ε q R : ℝ≥0} {hr : 0 < r} {hε : 0 < ε} {hq : 0 < q} {hR : 0 < R}
 
-/-- For the first distance function, the clusters are the blocks: the optimal choice of centroids is one
-point from `X`, one from `Y` and each far point. -/
+/-- **Proof of Theorem 4.1** (`clm:first`). For the first distance function, the optimal choice of centroids
+is one point from `X`, one from `Y` and each far point, and the clusters are the blocks. -/
 theorem sameCluster_first (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g) (hεr : ε < r)
     (hrq : r < q) (hqR : q ≤ R) (hgε : g ε < g r) (hgR : (n : ℝ) * g r < g R) {Γ : Partition n}
     (hΓ : IsCentroidPartition k g (centroidDist n k r r ε q R hr hr hε hq hR) Γ) (i j : Fin n) :
@@ -75,7 +58,6 @@ theorem sameCluster_first (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g)
   obtain ⟨T, hT, hmin, c, hc, hcΓ⟩ := hΓ
   set d := centroidDist n k r r ε q R hr hr hε hq hR with hd
   have hrq' : (r : ℝ) < q := NNReal.coe_lt_coe.2 hrq
-  have hrR : (r : ℝ) ≤ R := NNReal.coe_le_coe.2 (hrq.le.trans hqR)
   have hTne : T.Nonempty := Finset.card_pos.1 (by omega)
   have hG : ∀ {x y : ℝ≥0}, x ≤ y → (g x : ℝ) ≤ g y := fun h => NNReal.coe_le_coe.2 (hmono h)
   -- one point `k` of `X`, one point `k - 2` of `Y`, and the far points
@@ -113,7 +95,7 @@ theorem sameCluster_first (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g)
         · refine distTo_le (j := ⟨k, by omega⟩) ((hT₀mem _).2 (Or.inr rfl)) ?_
           refine centroidDist_le_of_block_eq le_rfl hεr.le ?_
           simp only [block]; split_ifs <;> omega
-    rw [coe_centroidCost, ← hT₀, ← sum_ite_mem_eq T₀ (g 0) (g r)]
+    rw [coe_centroidCost, ← hT₀, ← sum_ite_mem_fin T₀ (g 0) (g r)]
     refine Finset.sum_lt_sum (fun i _ => ?_) ⟨⟨k - 1, by omega⟩, Finset.mem_univ _, ?_⟩
     · split_ifs with h
       · rw [distTo_of_mem h]
@@ -145,7 +127,7 @@ theorem sameCluster_first (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g)
   have hcontra : (∀ i ∉ T, ∀ t ∈ T, (r : ℝ) ≤ d.dist i t) → False := by
     intro h
     refine absurd hlt (not_lt.2 ?_)
-    rw [coe_centroidCost, ← hT, ← sum_ite_mem_eq T (g 0) (g r)]
+    rw [coe_centroidCost, ← hT, ← sum_ite_mem_fin T (g 0) (g r)]
     refine Finset.sum_le_sum fun i _ => ?_
     split_ifs with hi
     · rw [distTo_of_mem hi]
@@ -202,54 +184,22 @@ theorem sameCluster_first (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g)
   · intro h
     exact hinj (hc i).1 (hc j).1 (by rw [hcb, hcb, h])
 
-/-- For the second distance function, the clusters are not the blocks: one centroid from each half of `X`
-costs less than one from `X` and one from `Y`. -/
-theorem not_sameCluster_second (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g) (hrq : r < q)
-    (hqR : q ≤ R) (hg : 2 * (g q : ℝ) + (n - 2) * g ε < 3 * g r + (n - 3) * g 0) {Γ : Partition n}
-    (hΓ : IsCentroidPartition k g (centroidDist n k ε r ε q R hε hr hε hq hR) Γ) :
-    ¬ ∀ i j, SameCluster Γ i j ↔ block k i = block k j := by
+/-- **Proof of Theorem 4.1** (`clm:second`). For the second distance function, the optimal choice of
+centroids is one point from each half of `X`, and each far point. -/
+theorem centroids_second (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g) (hrq : r < q)
+    (hqR : q ≤ R) (hgR : (n : ℝ) * g r < g R)
+    (hg : 2 * (g q : ℝ) + (n - 2) * g ε < 3 * g r + (n - 3) * g 0) {T : Finset (Fin n)}
+    (hT : T.card = k)
+    (hmin : ∀ T' : Finset (Fin n), T'.card = k →
+      centroidCost g (centroidDist n k ε r ε q R hε hr hε hq hR) T ≤
+        centroidCost g (centroidDist n k ε r ε q R hε hr hε hq hR) T') :
+    ∃ a b, (block k a = 0 ∧ InFirstHalf k a) ∧ (block k b = 0 ∧ ¬ InFirstHalf k b) ∧
+      ∀ i, i ∈ T ↔ 2 ≤ block k i ∨ i = a ∨ i = b := by
   classical
-  intro hblocks
-  obtain ⟨T, hT, hmin, c, hc, hcΓ⟩ := hΓ
   set d := centroidDist n k ε r ε q R hε hr hε hq hR with hd
   have hrq' : (r : ℝ) < q := NNReal.coe_lt_coe.2 hrq
   have hTne : T.Nonempty := Finset.card_pos.1 (by omega)
   have hG : ∀ {x y : ℝ≥0}, x ≤ y → (g x : ℝ) ≤ g y := fun h => NNReal.coe_le_coe.2 (hmono h)
-  -- the centroids are in different blocks, so one is in `X`, and it is the only one there
-  have hinj : Set.InjOn (block k) (T : Set (Fin n)) := fun i hi j hj hij => by
-    rw [← centroid_eq_self hc hi, ← centroid_eq_self hc hj]
-    exact (hcΓ i j).1 ((hblocks i j).2 hij)
-  obtain ⟨x, hxT, hx⟩ := surj_block_of_injOn hk hT hinj 0 (by omega)
-  -- three points of `X` in the other half
-  obtain ⟨S, hS, hSx⟩ : ∃ S : Finset (Fin n), S.card = 3 ∧
-      ∀ i ∈ S, block k i = 0 ∧ ¬ (InFirstHalf k i ↔ InFirstHalf k x) := by
-    simp only [InFirstHalf]
-    by_cases hx' : x.val < k + (n - k) / 2
-    · refine ⟨{⟨n - 1, by omega⟩, ⟨n - 2, by omega⟩, ⟨n - 3, by omega⟩}, ?_, ?_⟩
-      · rw [Finset.card_eq_three]
-        exact ⟨_, _, _, by simp only [ne_eq, Fin.mk.injEq]; omega,
-          by simp only [ne_eq, Fin.mk.injEq]; omega, by simp only [ne_eq, Fin.mk.injEq]; omega, rfl⟩
-      · simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, block]
-        refine ⟨?_, ?_, ?_⟩ <;> constructor <;> first | omega | (split_ifs <;> omega)
-    · refine ⟨{⟨k, by omega⟩, ⟨k + 1, by omega⟩, ⟨k + 2, by omega⟩}, ?_, ?_⟩
-      · rw [Finset.card_eq_three]
-        exact ⟨_, _, _, by simp only [ne_eq, Fin.mk.injEq]; omega,
-          by simp only [ne_eq, Fin.mk.injEq]; omega, by simp only [ne_eq, Fin.mk.injEq]; omega, rfl⟩
-      · simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, block]
-        refine ⟨?_, ?_, ?_⟩ <;> constructor <;> first | omega | (split_ifs <;> omega)
-  have hlower : 3 * (g r : ℝ) + (n - 3) * g 0 ≤ centroidCost g d T := by
-    have h := sum_ite_mem_eq S (g r : ℝ) (g 0)
-    rw [hS, Nat.cast_ofNat] at h
-    rw [← h, coe_centroidCost]
-    refine Finset.sum_le_sum fun i _ => ?_
-    split_ifs with hi
-    · obtain ⟨hi0, hihalf⟩ := hSx i hi
-      refine hG (le_distTo hTne fun t ht => ?_)
-      by_cases htx : t = x
-      · rw [htx, hd, centroidDist_halves hi0 hx hihalf]
-      · refine hrq'.le.trans (le_centroidDist_of_block_ne hqR fun e => htx ?_)
-        exact hinj ht hxT (by rw [← e, hi0, hx])
-    · exact hG zero_le
   -- one centroid in each half of `X`, and the far points
   let T₁ : Finset (Fin n) := Finset.univ.filter fun i => i.val < k - 2 ∨ i.val = k ∨ i.val = n - 1
   have hT₁mem : ∀ i, i ∈ T₁ ↔ i.val < k - 2 ∨ i.val = k ∨ i.val = n - 1 := fun i => by simp [T₁]
@@ -278,7 +228,7 @@ theorem not_sameCluster_second (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monoto
   have hupper : (centroidCost g d T₁ : ℝ) ≤ 2 * g q + (n - 2) * g ε := by
     have hY : ({⟨k - 2, by omega⟩, ⟨k - 1, by omega⟩} : Finset (Fin n)).card = 2 :=
       Finset.card_pair (by simp only [ne_eq, Fin.mk.injEq]; omega)
-    have h := sum_ite_mem_eq ({⟨k - 2, by omega⟩, ⟨k - 1, by omega⟩} : Finset (Fin n)) (g q : ℝ) (g ε)
+    have h := sum_ite_mem_fin ({⟨k - 2, by omega⟩, ⟨k - 1, by omega⟩} : Finset (Fin n)) (g q : ℝ) (g ε)
     rw [hY, Nat.cast_ofNat] at h
     rw [← h, coe_centroidCost]
     have hkT : (⟨k, by omega⟩ : Fin n) ∈ T₁ := (hT₁mem _).2 (Or.inr (Or.inl rfl))
@@ -302,7 +252,93 @@ theorem not_sameCluster_second (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monoto
           · simp only [block]; split_ifs <;> omega
           · simp only [InFirstHalf]; omega
   have hle : (centroidCost g d T : ℝ) ≤ centroidCost g d T₁ := NNReal.coe_le_coe.2 (hmin T₁ hT₁)
-  linarith
+  -- a half of `X` without a centroid has three points at a distance at least `r` from `T`
+  have hhalf : ∀ S : Finset (Fin n), S.card = 3 → (∀ i ∈ S, block k i = 0 ∧
+      ∀ t ∈ T, block k t = 0 → ¬ (InFirstHalf k i ↔ InFirstHalf k t)) → False := by
+    intro S hS hST
+    have hlower : 3 * (g r : ℝ) + (n - 3) * g 0 ≤ centroidCost g d T := by
+      have h := sum_ite_mem_fin S (g r : ℝ) (g 0)
+      rw [hS, Nat.cast_ofNat] at h
+      rw [← h, coe_centroidCost]
+      refine Finset.sum_le_sum fun i _ => ?_
+      split_ifs with hi
+      · obtain ⟨hi0, hihalf⟩ := hST i hi
+        refine hG (le_distTo hTne fun t ht => ?_)
+        by_cases ht0 : block k t = 0
+        · rw [hd, centroidDist_halves hi0 ht0 (hihalf t ht ht0)]
+        · exact hrq'.le.trans (le_centroidDist_of_block_ne hqR fun e => ht0 (e ▸ hi0))
+      · exact hG zero_le
+    linarith
+  obtain ⟨a, haT, ha⟩ : ∃ a ∈ T, block k a = 0 ∧ InFirstHalf k a := by
+    by_contra! H
+    refine hhalf {⟨k, by omega⟩, ⟨k + 1, by omega⟩, ⟨k + 2, by omega⟩} ?_ ?_
+    · rw [Finset.card_eq_three]
+      exact ⟨_, _, _, by simp only [ne_eq, Fin.mk.injEq]; omega,
+        by simp only [ne_eq, Fin.mk.injEq]; omega, by simp only [ne_eq, Fin.mk.injEq]; omega, rfl⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+      refine ⟨?_, ?_, ?_⟩ <;>
+        exact ⟨by simp only [block]; split_ifs <;> omega,
+          fun t ht ht0 h => H t ht ht0 (h.1 (by simp only [InFirstHalf]; omega))⟩
+  obtain ⟨b, hbT, hb⟩ : ∃ b ∈ T, block k b = 0 ∧ ¬ InFirstHalf k b := by
+    by_contra! H
+    refine hhalf {⟨n - 1, by omega⟩, ⟨n - 2, by omega⟩, ⟨n - 3, by omega⟩} ?_ ?_
+    · rw [Finset.card_eq_three]
+      exact ⟨_, _, _, by simp only [ne_eq, Fin.mk.injEq]; omega,
+        by simp only [ne_eq, Fin.mk.injEq]; omega, by simp only [ne_eq, Fin.mk.injEq]; omega, rfl⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+      refine ⟨?_, ?_, ?_⟩ <;>
+        exact ⟨by simp only [block]; split_ifs <;> omega,
+          fun t ht ht0 h => absurd (h.2 (H t ht ht0)) (by simp only [InFirstHalf]; omega)⟩
+  have hfar : ∀ i, 2 ≤ block k i → i ∈ T := by
+    intro z hz
+    by_contra hzT
+    have h1 : R ≤ d.distTo z T := le_distTo hTne fun t ht =>
+      (centroidDist_far (fun e : z = t => hzT (e ▸ ht)) hz).ge
+    have h2 : (g R : ℝ) ≤ centroidCost g d T := by
+      rw [coe_centroidCost]
+      exact (hG h1).trans (Finset.single_le_sum (f := fun i => (g (d.distTo i T) : ℝ))
+        (fun i _ => (g _).coe_nonneg) (Finset.mem_univ z))
+    have h3 : ((n : ℝ) - 3) * g 0 ≤ (n - 3) * g r := by
+      have : (3 : ℝ) ≤ n := by exact_mod_cast (show 3 ≤ n by omega)
+      exact mul_le_mul_of_nonneg_left (hG zero_le) (by linarith)
+    linarith
+  -- these are `k` points, so `T` has no other
+  have hab : a ≠ b := fun e => hb.2 (e ▸ ha.2)
+  have hF : ∀ i : Fin n, 2 ≤ block k i ↔ i.val < k - 2 := fun i => by
+    simp only [block]; split_ifs <;> omega
+  have hT' : insert a (insert b (Finset.univ.filter fun i : Fin n => i.val < k - 2)) = T := by
+    refine Finset.eq_of_subset_of_card_le (fun i hi => ?_) ?_
+    · simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+      rcases hi with rfl | rfl | hi
+      exacts [haT, hbT, hfar i ((hF i).2 hi)]
+    · have hb' : b ∉ Finset.univ.filter fun i : Fin n => i.val < k - 2 := by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, ← hF]; omega
+      have ha' : a ∉ insert b (Finset.univ.filter fun i : Fin n => i.val < k - 2) := by
+        simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and, ← hF, hab,
+          false_or]
+        omega
+      rw [Finset.card_insert_of_notMem ha', Finset.card_insert_of_notMem hb', Fin.card_filter_val_lt,
+        hT]
+      omega
+  refine ⟨a, b, ha, hb, fun i => ?_⟩
+  rw [← hT', hF]
+  simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and]
+  tauto
+
+/-- For the second distance function, the clusters are not the blocks: the centroids of the two halves of
+`X` are in different clusters. -/
+theorem not_sameCluster_second (hk : 2 ≤ k) (hn : k + 6 ≤ n) (hmono : Monotone g) (hrq : r < q)
+    (hqR : q ≤ R) (hgR : (n : ℝ) * g r < g R)
+    (hg : 2 * (g q : ℝ) + (n - 2) * g ε < 3 * g r + (n - 3) * g 0) {Γ : Partition n}
+    (hΓ : IsCentroidPartition k g (centroidDist n k ε r ε q R hε hr hε hq hR) Γ) :
+    ¬ ∀ i j, SameCluster Γ i j ↔ block k i = block k j := by
+  intro hblocks
+  obtain ⟨T, hT, hmin, c, hc, hcΓ⟩ := hΓ
+  obtain ⟨a, b, ha, hb, hmem⟩ := centroids_second hk hn hmono hrq hqR hgR hg hT hmin
+  have hab : c a = c b := (hcΓ a b).1 ((hblocks a b).2 (ha.1.trans hb.1.symm))
+  rw [centroid_eq_self hc ((hmem a).2 (Or.inr (Or.inl rfl))),
+    centroid_eq_self hc ((hmem b).2 (Or.inr (Or.inr rfl)))] at hab
+  exact hb.2 (hab ▸ ha.2)
 
 end Proof
 
@@ -322,7 +358,7 @@ theorem theorem4_1_metric {k : ℕ} (hk : 2 ≤ k) (hn : k + 6 ≤ n) {g : ℝ�
     centroidDist_isMetric hεr.le hrq.le hqR hεr.le
   have h1 := sameCluster_first hk hn hmono hεr hrq hqR hgε hgR (hf _ hm)
   have h2 := hcons _ hm _ hm' (isTransformation_centroidDist hεr.le h1)
-  exact not_sameCluster_second hk hn hmono hrq hqR hconst (hf _ hm') (h2 ▸ h1)
+  exact not_sameCluster_second hk hn hmono hrq hqR hgR hconst (hf _ hm') (h2 ▸ h1)
 
 /-- **Theorem 4.1** (`thm:4.1`), with the bound `n ≥ k + 6`. -/
 theorem not_consistent_of_isCentroidClustering {k : ℕ} (hk : 2 ≤ k) (hn : k + 6 ≤ n) {g : ℝ≥0 → ℝ≥0}
