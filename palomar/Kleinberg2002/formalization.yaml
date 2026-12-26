@@ -214,3 +214,5 @@ alignment:
 
 acknowledgements: >-
   Mathlib (partitions of finite sets, connected components of graphs, sorted lists, Euclidean spaces).
+  NetworkScience, the root library of the collection (https://github.com/formal-network-science/lean4-netsci):
+  the reachability in a graph with one more edge.

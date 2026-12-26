@@ -77,7 +77,8 @@ paper's arguments where it gives them (Section 7).
 - [Mathlib](https://github.com/leanprover-community/mathlib4).
 - [NetworkScience](https://github.com/formal-network-science/lean4-netsci) and
   [NetSciCommunityDetection](https://github.com/formal-network-science/lean4-netsci-community-detection),
-  the libraries of the collection above this paper. The proofs use nothing from them.
+  the libraries of the collection above this paper. The first provides the reachability in a graph
+  with one more edge.
 
 ## Building
 

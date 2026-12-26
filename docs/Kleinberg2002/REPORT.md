@@ -46,7 +46,7 @@ single-linkage ([6] in the paper), the sum of pairs ([3]), k-means ([4, 6]) and 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
 | Refinement is a partial order on the partitions | p. 5 | Mathlib's order on `Finpartition`, with [`le_iff_sameCluster`](../../Kleinberg2002/Impossibility/Partitions.lean#L39) |
-| The components of a graph after one more edge | single-linkage, p. 4 | [`SimpleGraph.reachable_sup_edge_iff`](../../Kleinberg2002/Basic/Combinatorics/SimpleGraph/SupEdge.lean#L16) |
+| The components of a graph after one more edge | single-linkage, p. 4 | [`SimpleGraph.reachable_sup_edge_iff`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Combinatorics/SimpleGraph/SupEdge.lean#L19) |
 | Adding edges one at a time, the number of components takes every value from `n` to 1 | the `k`-cluster stopping condition, p. 4 | [`exists_card_linkage_eq`](../../Kleinberg2002/Impossibility/KCluster.lean#L58) |
 
 ## 3. Errors and gaps in the paper

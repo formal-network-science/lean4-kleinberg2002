@@ -1,6 +1,6 @@
 module
 
-public import Kleinberg2002.Basic.Combinatorics.SimpleGraph.SupEdge
+public import NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
 public import Kleinberg2002.Basic.Data.List.TakeWhile
 public import Kleinberg2002.Impossibility.Distances
 
