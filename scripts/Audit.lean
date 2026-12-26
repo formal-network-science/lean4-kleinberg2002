@@ -121,7 +121,7 @@ meta def paperResults : List (String × Name) :=
    ("rem:all-partitions", ``Kleinberg2002.pairSum_bot_lt),
    ("thm:4.1", ``Kleinberg2002.not_consistent_of_isCentroidClustering),
    ("thm:4.1", ``Kleinberg2002.theorem4_1),
-   ("clm:first", ``Kleinberg2002.sameCluster_first),
+   ("clm:first", ``Kleinberg2002.centroids_first),
    ("clm:second", ``Kleinberg2002.centroids_second),
    ("rem:k-median", ``Kleinberg2002.kMedian_not_consistent),
    ("rem:k-means", ``Kleinberg2002.kMeans_not_consistent),
