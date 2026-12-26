@@ -18,7 +18,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
-      request_id: kleinberg02pf1
+      request_id: kleinbg02pf1
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"palomar/Kleinberg2002/comparator.json","formalization_metadata_path":"palomar/Kleinberg2002/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
